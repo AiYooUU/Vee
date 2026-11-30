@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "sites": [
+    {
+      "key": "demo_panels",
+      "name": "示例：标题 + 列表",
+      "api": "aHR0cHM6Ly92b2QtYS5leGFtcGxl",
+      "url": "aHR0cHM6Ly92b2QtYS5leGFtcGxl",
+      "spare": "aHR0cHM6Ly92b2QtYS5leGFtcGxl",
+      "isUsing": 1,
+      "catnml": [
+        { "id": "/", "name": "首页" },
+        { "id": "1", "name": "电影" },
+        { "id": "2", "name": "剧集" }
+      ],
+      "skipAd": "",
+      "playUrl": "rule4",
+      "spider": "Css",
+      "searchable": true,
+      "css": {
+        "categoryUrl": "{base}/vodshow/{id}--------{page}---/",
+        "homeUrl": "{base}/",
+        "searchUrl": "{base}/vodsearch/{wd}----------1---/",
+        "searchPageUrl": "{base}/vodsearch/{wd}----------{page}---/",
+        "searchListItem": "ul.vodlist__media > li",
+        "searchPagination": "numberedPages",
+        "searchLastPageLink": "li.active span.num",
+        "searchMaxPages": 20,
+        "listItem": "ul.vodlist li",
+        "thumb": "a.vodlist__thumb",
+        "picAttr": "data-original",
+        "status": "span.pic-text",
+        "detailReady": ".content__playlist",
+        "playIframe": ".player__video, video, iframe",
+        "playlist": {
+          "mode": "panelsWithHeading",
+          "panel": "div.playlist",
+          "heading": "h3.title",
+          "link": "ul.content__playlist li > a"
+        }
+      }
+    },
+    {
+      "key": "demo_tabs",
+      "name": "示例：线路 tab + 分集 panel",
+      "api": "aHR0cHM6Ly92b2QtYi5leGFtcGxl",
+      "url": "aHR0cHM6Ly92b2QtYi5leGFtcGxl",
+      "spare": "aHR0cHM6Ly92b2QtYjIuZXhhbXBsZQ==",
+      "isUsing": 1,
+      "catnml": [
+        { "id": "/", "name": "首页" },
+        { "id": "movie", "name": "电影" },
+        { "id": "series", "name": "剧集" }
+      ],
+      "skipAd": "",
+      "playUrl": "rule4",
+      "spider": "Css",
+      "searchable": true,
+      "css": {
+        "categoryUrl": "{base}/type/{id}{-page}.html",
+        "homeUrl": "{base}/",
+        "searchUrl": "{base}/search?keyword={wd}",
+        "listItem": ".vod-card",
+        "searchListItem": ".search-item",
+        "thumb": ".vod-cover, .search-item-poster",
+        "link": "a[href*=\"/detail/\"]",
+        "titleSelector": ".vod-title, .search-item-title",
+        "picSelector": "img",
+        "picAttr": "src",
+        "detailReady": ".episode-grid, .source-panel",
+        "playIframe": "video, iframe",
+        "playReferer": {
+          "cdn.example": "{origin}",
+          "*": "-"
+        },
+        "playlist": {
+          "mode": "tabsWithPanels",
+          "tab": "button.source-tab",
+          "tabNameAttr": "text",
+          "tabTargetAttr": "data-target",
+          "panel": "div.source-panel",
+          "link": "a.episode-btn"
+        }
+      }
+    },
+    {
+      "key": "demo_click",
+      "name": "示例：点击卡片播放",
+      "api": "aHR0cHM6Ly9jYXJkcy5leGFtcGxl",
+      "url": "aHR0cHM6Ly9jYXJkcy5leGFtcGxl",
+      "spare": "aHR0cHM6Ly9jYXJkcy5leGFtcGxl",
+      "isUsing": 1,
+      "catnml": [
+        { "id": "/", "name": "推荐" },
+        { "id": "movie", "name": "电影" }
+      ],
+      "skipAd": "",
+      "playUrl": "rule4",
+      "spider": "Css",
+      "searchable": true,
+      "css": {
+        "categoryUrl": "{base}/",
+        "homeUrl": "{base}/",
+        "searchUrl": "{base}/",
+        "listItem": "button.card[data-media-key]",
+        "searchListItem": "#searchRail button.card[data-media-key]",
+        "thumb": "button.card[data-media-key]",
+        "titleSelector": ".card-title",
+        "picSelector": "img.poster",
+        "picAttr": "src",
+        "keyAttr": "data-media-key",
+        "detailReady": "#detailTitle",
+        "playIframe": "iframe.player-frame, video",
+        "playAction": "clickCard",
+        "categoryButton": "button[data-chip-id=\"{id}\"]",
+        "pageButton": "nav.pager button",
+        "openTarget": ".card-title",
+        "playButton": "#detailPlayBtn",
+        "searchInput": "#searchInput",
+        "searchSubmit": "#searchSubmitBtn",
+        "searchMaxPages": 1,
+        "playlist": {
+          "mode": "detailSelf",
+          "panel": "body",
+          "link": "button.episode-card"
+        }
+      }
+    },
+    {
+      "key": "demo_cms",
+      "name": "示例：苹果 CMS 接口",
+      "api": "aHR0cHM6Ly9jbXMuZXhhbXBsZS9hcGkvcHJvdmlkZS92b2Q=",
+      "url": "aHR0cHM6Ly9jbXMuZXhhbXBsZS8=",
+      "spare": "aHR0cHM6Ly9jbXMuZXhhbXBsZS9hcGkvcHJvdmlkZS92b2Q=",
+      "isUsing": 1,
+      "catnml": [
+        { "id": "/", "name": "首页" },
+        { "id": "1", "name": "电影" },
+        { "id": "2", "name": "电视剧" }
+      ],
+      "skipAd": "",
+      "playUrl": "rule2",
+      "spider": "Cms",
+      "searchable": true
+    },
+    {
+      "key": "demo_private",
+      "name": "示例：私密站源（JSON 搜索 / 加密封面 / 合集页）",
+      "api": "aHR0cHM6Ly9ibG9nLmV4YW1wbGU=",
+      "url": "aHR0cHM6Ly9ibG9nLmV4YW1wbGU=",
+      "spare": "aHR0cHM6Ly9ibG9nLW1pcnJvci5leGFtcGxl",
+      "portal": "aHR0cHM6Ly9wb3J0YWwuZXhhbXBsZS8=",
+      "portalProbe": ["archives", "post-card"],
+      "isUsing": 1,
+      "catnml": [],
+      "catPrivate": [
+        { "id": "latest", "name": "最新" },
+        { "id": "hot", "name": "热门" }
+      ],
+      "skipAd": "",
+      "playUrl": "rule4",
+      "spider": "Css",
+      "private": true,
+      "searchable": true,
+      "css": {
+        "categoryUrl": "{base}/{id}/page/{page}/",
+        "searchUrl": "{base}/",
+        "listItem": "a.post-card",
+        "thumb": "img",
+        "link": "a.post-card",
+        "titleSelector": "h3",
+        "picSelector": "img",
+        "picAttr": "/^\\w+-image-loader-url$/",
+        "picDecrypt": true,
+        "picDecryptKey": "0123456789abcdef",
+        "picDecryptIv": "fedcba9876543210",
+        "yearSelector": ".post-date",
+        "videoDefaults": { "typeName": "短片", "vodArea": "未知" },
+        "detailReady": ".dplayer, .post-content",
+        "playIframe": "video, .dplayer",
+        "detailFollowLinks": ".post-content a[href*=\"archives/\"]",
+        "detailFollowPrefer": "查看",
+        "detailFollowSkip": "转载",
+        "playlist": { "mode": "detailSelf", "panel": "body", "link": "a" },
+        "searchMaxPages": 5,
+        "searchApi": {
+          "url": "{base}/api/search",
+          "method": "POST",
+          "bodyType": "multipart",
+          "body": { "word": "{wd}", "page": "{page}" },
+          "list": "data.list",
+          "id": "id",
+          "title": "title",
+          "pic": "thumb",
+          "year": "created_at",
+          "content": "summary",
+          "totalPages": "data.total_page",
+          "detailUrl": "{base}/archives/{id}/"
+        }
+      }
+    }
+  ]
+}

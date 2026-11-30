@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  仅暴露应用私有目录给 FileProvider（用于应用内更新安装 APK）。
+  禁止 root-path / 宽泛 external-path，避免被安全引擎判定为可读写整机存储。
+-->
+<paths>
+    <files-path
+        name="private_files"
+        path="." />
+    <cache-path
+        name="private_cache"
+        path="." />
+    <!-- path_provider getExternalStorageDirectory() → Android/data/<pkg>/files -->
+    <external-files-path
+        name="external_files"
+        path="." />
+    <external-cache-path
+        name="external_cache"
+        path="." />
+</paths>

@@ -1,0 +1,12 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:vee/core/models/history.dart';
+
+part 'history_state.freezed.dart';
+
+@freezed
+abstract class HistoryState with _$HistoryState {
+  const factory HistoryState({
+    @Default([]) List<History> histories,
+    @Default([]) List<String> cacheHistories,
+  }) = _HistoryState;
+}
