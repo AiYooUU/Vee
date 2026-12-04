@@ -42,26 +42,32 @@ class ResultNotifier extends _$ResultNotifier {
   Future<void> onInitialization(List<Site> sites, String content) async {
     if (_isDisposed) return;
 
+    // TV 点联想会先 ref.read 再 await；此时页面还没 watch，autoDispose 会拆掉本次搜索。
+    final link = ref.keepAlive();
     final ticket = ++_searchTicket;
-    _searchCancel?.cancel();
-    _searchCancel = SpiderCancelToken();
-    _loadingMore = false;
-    _content = content;
-    _seen.clear();
-    _cursors
-      ..clear()
-      ..addAll([for (final site in sites) _SearchCursor(site)]);
-    state = state.copyWith(isLoading: true, resultList: const []);
+    try {
+      _searchCancel?.cancel();
+      _searchCancel = SpiderCancelToken();
+      _loadingMore = false;
+      _content = content;
+      _seen.clear();
+      _cursors
+        ..clear()
+        ..addAll([for (final site in sites) _SearchCursor(site)]);
+      state = state.copyWith(isLoading: true, resultList: const []);
 
-    await Future.wait(
-      _cursors.map(
-        (cursor) =>
-            _fill(cursor, page: 1, ticket: ticket, cancel: _searchCancel),
-      ),
-    );
+      await Future.wait(
+        _cursors.map(
+          (cursor) =>
+              _fill(cursor, page: 1, ticket: ticket, cancel: _searchCancel),
+        ),
+      );
 
-    if (_isDisposed || ticket != _searchTicket) return;
-    state = state.copyWith(isLoading: false);
+      if (_isDisposed || ticket != _searchTicket) return;
+      state = state.copyWith(isLoading: false);
+    } finally {
+      link.close();
+    }
   }
 
   /// 滑到底时，每个还有下一页的站源再取一页。谁先返回谁先接在列表后面。

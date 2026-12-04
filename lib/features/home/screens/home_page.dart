@@ -401,7 +401,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                     tint: glassTint,
                     child: categoryState.isLoading
                         ? const ShapeLoading(
-                            size: LoadingSize.medium,
+                            size: LoadingSize.small,
                             type: LoadingType.square,
                             backgroundColor: Colors.transparent,
                           )

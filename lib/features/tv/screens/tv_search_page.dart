@@ -269,6 +269,8 @@ class _TvSearchPageState extends ConsumerState<TvSearchPage> {
 
   @override
   Widget build(BuildContext context) {
+    // 提前 watch，避免点联想时仅 read + await 被 autoDispose 拆掉搜索。
+    ref.watch(resultProvider);
     final side = context.tvs(36);
     return Padding(
       padding: EdgeInsets.fromLTRB(side, context.tvs(8), side, context.tvs(16)),
