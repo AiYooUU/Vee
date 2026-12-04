@@ -53,7 +53,7 @@ final class PlayNotifierProvider
   }
 }
 
-String _$playNotifierHash() => r'0b0925bcff70278dd41a0dc4a42f0e2e4f8cb4fc';
+String _$playNotifierHash() => r'65b8763fb00af379ab310e76d07ef855b85ae73e';
 
 /// 播放页 Notifier —— 生命周期对齐 StatefulWidget 写法：
 /// 1. [createController] 同步创建 controller，通知 UI 挂载 NativeVideoPlayer

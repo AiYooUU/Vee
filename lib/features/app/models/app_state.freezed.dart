@@ -14,7 +14,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AppState {
 
- List<Site> get siteList; String? get snackBarMessage; int get imageSize;
+ List<Site> get siteList; String? get snackBarMessage; int get imageSize;/// 当前线路 JSON 的 wallpaper；用户自定义壁纸优先于它。
+ String get catalogWallpaperUrl;
 /// Create a copy of AppState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +26,16 @@ $AppStateCopyWith<AppState> get copyWith => _$AppStateCopyWithImpl<AppState>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppState&&const DeepCollectionEquality().equals(other.siteList, siteList)&&(identical(other.snackBarMessage, snackBarMessage) || other.snackBarMessage == snackBarMessage)&&(identical(other.imageSize, imageSize) || other.imageSize == imageSize));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppState&&const DeepCollectionEquality().equals(other.siteList, siteList)&&(identical(other.snackBarMessage, snackBarMessage) || other.snackBarMessage == snackBarMessage)&&(identical(other.imageSize, imageSize) || other.imageSize == imageSize)&&(identical(other.catalogWallpaperUrl, catalogWallpaperUrl) || other.catalogWallpaperUrl == catalogWallpaperUrl));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(siteList),snackBarMessage,imageSize);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(siteList),snackBarMessage,imageSize,catalogWallpaperUrl);
 
 @override
 String toString() {
-  return 'AppState(siteList: $siteList, snackBarMessage: $snackBarMessage, imageSize: $imageSize)';
+  return 'AppState(siteList: $siteList, snackBarMessage: $snackBarMessage, imageSize: $imageSize, catalogWallpaperUrl: $catalogWallpaperUrl)';
 }
 
 
@@ -45,7 +46,7 @@ abstract mixin class $AppStateCopyWith<$Res>  {
   factory $AppStateCopyWith(AppState value, $Res Function(AppState) _then) = _$AppStateCopyWithImpl;
 @useResult
 $Res call({
- List<Site> siteList, String? snackBarMessage, int imageSize
+ List<Site> siteList, String? snackBarMessage, int imageSize, String catalogWallpaperUrl
 });
 
 
@@ -62,12 +63,13 @@ class _$AppStateCopyWithImpl<$Res>
 
 /// Create a copy of AppState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? siteList = null,Object? snackBarMessage = freezed,Object? imageSize = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? siteList = null,Object? snackBarMessage = freezed,Object? imageSize = null,Object? catalogWallpaperUrl = null,}) {
   return _then(_self.copyWith(
 siteList: null == siteList ? _self.siteList : siteList // ignore: cast_nullable_to_non_nullable
 as List<Site>,snackBarMessage: freezed == snackBarMessage ? _self.snackBarMessage : snackBarMessage // ignore: cast_nullable_to_non_nullable
 as String?,imageSize: null == imageSize ? _self.imageSize : imageSize // ignore: cast_nullable_to_non_nullable
-as int,
+as int,catalogWallpaperUrl: null == catalogWallpaperUrl ? _self.catalogWallpaperUrl : catalogWallpaperUrl // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 
@@ -152,10 +154,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<Site> siteList,  String? snackBarMessage,  int imageSize)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<Site> siteList,  String? snackBarMessage,  int imageSize,  String catalogWallpaperUrl)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AppState() when $default != null:
-return $default(_that.siteList,_that.snackBarMessage,_that.imageSize);case _:
+return $default(_that.siteList,_that.snackBarMessage,_that.imageSize,_that.catalogWallpaperUrl);case _:
   return orElse();
 
 }
@@ -173,10 +175,10 @@ return $default(_that.siteList,_that.snackBarMessage,_that.imageSize);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<Site> siteList,  String? snackBarMessage,  int imageSize)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<Site> siteList,  String? snackBarMessage,  int imageSize,  String catalogWallpaperUrl)  $default,) {final _that = this;
 switch (_that) {
 case _AppState():
-return $default(_that.siteList,_that.snackBarMessage,_that.imageSize);case _:
+return $default(_that.siteList,_that.snackBarMessage,_that.imageSize,_that.catalogWallpaperUrl);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -193,10 +195,10 @@ return $default(_that.siteList,_that.snackBarMessage,_that.imageSize);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<Site> siteList,  String? snackBarMessage,  int imageSize)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<Site> siteList,  String? snackBarMessage,  int imageSize,  String catalogWallpaperUrl)?  $default,) {final _that = this;
 switch (_that) {
 case _AppState() when $default != null:
-return $default(_that.siteList,_that.snackBarMessage,_that.imageSize);case _:
+return $default(_that.siteList,_that.snackBarMessage,_that.imageSize,_that.catalogWallpaperUrl);case _:
   return null;
 
 }
@@ -208,7 +210,7 @@ return $default(_that.siteList,_that.snackBarMessage,_that.imageSize);case _:
 
 
 class _AppState implements AppState {
-  const _AppState({final  List<Site> siteList = const [], this.snackBarMessage, this.imageSize = 3}): _siteList = siteList;
+  const _AppState({final  List<Site> siteList = const [], this.snackBarMessage, this.imageSize = 3, this.catalogWallpaperUrl = ''}): _siteList = siteList;
   
 
  final  List<Site> _siteList;
@@ -220,6 +222,8 @@ class _AppState implements AppState {
 
 @override final  String? snackBarMessage;
 @override@JsonKey() final  int imageSize;
+/// 当前线路 JSON 的 wallpaper；用户自定义壁纸优先于它。
+@override@JsonKey() final  String catalogWallpaperUrl;
 
 /// Create a copy of AppState
 /// with the given fields replaced by the non-null parameter values.
@@ -231,16 +235,16 @@ _$AppStateCopyWith<_AppState> get copyWith => __$AppStateCopyWithImpl<_AppState>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppState&&const DeepCollectionEquality().equals(other._siteList, _siteList)&&(identical(other.snackBarMessage, snackBarMessage) || other.snackBarMessage == snackBarMessage)&&(identical(other.imageSize, imageSize) || other.imageSize == imageSize));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppState&&const DeepCollectionEquality().equals(other._siteList, _siteList)&&(identical(other.snackBarMessage, snackBarMessage) || other.snackBarMessage == snackBarMessage)&&(identical(other.imageSize, imageSize) || other.imageSize == imageSize)&&(identical(other.catalogWallpaperUrl, catalogWallpaperUrl) || other.catalogWallpaperUrl == catalogWallpaperUrl));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_siteList),snackBarMessage,imageSize);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_siteList),snackBarMessage,imageSize,catalogWallpaperUrl);
 
 @override
 String toString() {
-  return 'AppState(siteList: $siteList, snackBarMessage: $snackBarMessage, imageSize: $imageSize)';
+  return 'AppState(siteList: $siteList, snackBarMessage: $snackBarMessage, imageSize: $imageSize, catalogWallpaperUrl: $catalogWallpaperUrl)';
 }
 
 
@@ -251,7 +255,7 @@ abstract mixin class _$AppStateCopyWith<$Res> implements $AppStateCopyWith<$Res>
   factory _$AppStateCopyWith(_AppState value, $Res Function(_AppState) _then) = __$AppStateCopyWithImpl;
 @override @useResult
 $Res call({
- List<Site> siteList, String? snackBarMessage, int imageSize
+ List<Site> siteList, String? snackBarMessage, int imageSize, String catalogWallpaperUrl
 });
 
 
@@ -268,12 +272,13 @@ class __$AppStateCopyWithImpl<$Res>
 
 /// Create a copy of AppState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? siteList = null,Object? snackBarMessage = freezed,Object? imageSize = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? siteList = null,Object? snackBarMessage = freezed,Object? imageSize = null,Object? catalogWallpaperUrl = null,}) {
   return _then(_AppState(
 siteList: null == siteList ? _self._siteList : siteList // ignore: cast_nullable_to_non_nullable
 as List<Site>,snackBarMessage: freezed == snackBarMessage ? _self.snackBarMessage : snackBarMessage // ignore: cast_nullable_to_non_nullable
 as String?,imageSize: null == imageSize ? _self.imageSize : imageSize // ignore: cast_nullable_to_non_nullable
-as int,
+as int,catalogWallpaperUrl: null == catalogWallpaperUrl ? _self.catalogWallpaperUrl : catalogWallpaperUrl // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 

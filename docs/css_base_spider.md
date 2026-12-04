@@ -30,7 +30,7 @@ Vee 不内置任何线路或站源。线路由用户在「资源线路」里添�
 | `key` / `name` | 唯一键 / 显示名 |
 | `api` / `url` / `spare` | base64，只编码 `|` 前面的第一段。Css 的 `{base}` 是解码后的站点根地址 |
 | `catnml` | 普通分类，第一项是默认分类 |
-| `catPrivate` | 附加分类，接在 `catnml` 后面一起显示 |
+| `catPrivate` | 私密/附加分类，与 `catnml` 同等对待；两者都有则拼接显示。**Cms 可省略两者**：都空时从 `?ac=list` 的 `class` 自动拉分类（`type_pid=0` 为一级，有子类时顶栏显示三角展开） |
 | `private` | `true` 时该站源的观看历史和收藏进入私密页。站源本身仍在列表里，不隐藏 |
 | `searchable` | 是否参与聚合搜索。省略时为 `false` |
 | `allowProxy` | 直连失败时允许经自建后端转发（需要配置 `VEE_BACKEND_URL`）。省略时跟随 `private` |

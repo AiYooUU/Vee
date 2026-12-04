@@ -21,6 +21,7 @@ import 'package:vee/core/utils/site_domain_resolver.dart';
 import 'package:vee/core/utils/site_portal.dart';
 import 'package:vee/core/utils/vee.dart';
 import 'package:vee/core/utils/upstream_fetch.dart';
+import 'package:vee_core/vee_core.dart';
 
 part 'css_base_types.dart';
 
@@ -28,7 +29,7 @@ part 'css_base_types.dart';
 ///
 /// 列表 / 搜索 / 详情 / 封面逻辑仍在本类中（相互调用紧密）；
 /// 共享结果类型见 [css_base_types.dart]。选择器默认是 CSS，以 `/` 或 `xpath:` 开头时按 XPath 解析。
-class CssBase implements ISpider {
+class CssBase extends ISpider {
   CssBase(this.site, this.config);
 
   final Site site;
@@ -1336,6 +1337,83 @@ class CssBase implements ISpider {
   /// 流量下直连可能拿到运营商的拦截页。允许转发的站源解析不出列表时再强制走一次转发。
 
   // --- detail: playlist / followLinks / play ---
+  @override
+  Future<Video> completeDetail(
+    Video video, {
+    Set<ScoreKind>? kinds,
+    SpiderCancelToken? cancel,
+  }) async {
+    cancel?.throwIfCancelled();
+    final parsed = await _applyDetailSelectors(video);
+    if (parsed.scores?.primary != null && kinds == null) {
+      return parsed;
+    }
+    final profile = await MediaScorebook.lookup(
+      title: parsed.vodName ?? '',
+      year: parsed.vodYear,
+      kinds: kinds,
+    );
+    cancel?.throwIfCancelled();
+    return parsed.mergeMedia(profile);
+  }
+
+  Future<Video> _applyDetailSelectors(Video video) async {
+    final meta = config.meta;
+    if (meta == null || meta.isEmpty) return video;
+    final page = video.vodPlayUrl ?? '';
+    if (!page.startsWith('http')) return video;
+    final html = await _detailHtml(page);
+    if (html == null || html.isEmpty) return video;
+    final doc = html_parser.parse(html);
+    String? read(String? selector) {
+      if (selector == null || selector.trim().isEmpty) return null;
+      try {
+        final text = (DomSelector.query(doc, selector)?.text ?? '')
+            .replaceAll(RegExp(r'\s+'), ' ')
+            .trim();
+        return text.isEmpty ? null : text;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    final content = read(meta.content);
+    final actor = read(meta.actor);
+    final director = read(meta.director);
+    final year = read(meta.year);
+    final area = read(meta.area);
+    final score = read(meta.score);
+    return video.copyWith(
+      vodContent: content ?? video.vodContent,
+      vodActor: actor ?? video.vodActor,
+      vodDirector: director ?? video.vodDirector,
+      vodYear: year ?? video.vodYear,
+      vodArea: area ?? video.vodArea,
+      vodScore: score ?? video.vodScore,
+    );
+  }
+
+  Future<String?> _detailHtml(String url) async {
+    final client = Http().createDio();
+    try {
+      final response = await client.get<String>(
+        url,
+        options: dio.Options(
+          responseType: dio.ResponseType.plain,
+          headers: {'user-agent': _profile.userAgent, 'referer': url},
+          sendTimeout: const Duration(seconds: 8),
+          receiveTimeout: const Duration(seconds: 8),
+        ),
+      );
+      if (response.statusCode != 200) return null;
+      return response.data;
+    } catch (_) {
+      return null;
+    } finally {
+      client.close();
+    }
+  }
+
   @override
   Future<String> extractPlayUrlFromDetailPage(
     String url, {

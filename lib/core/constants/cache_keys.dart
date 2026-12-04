@@ -8,6 +8,9 @@ class CacheKeys {
   /// 品牌主题色 ARGB（int）
   static const String brandSeed = 'brandSeed';
 
+  /// 移动端全局背景图网络地址；空则使用主题底色
+  static const String wallpaperUrl = 'wallpaperUrl';
+
   /// 我的页头像：profile / profile1 / profile2
   static const String profileAvatar = 'profileAvatar';
 
@@ -103,4 +106,13 @@ class CacheKeys {
 
   /// 上次成功同步时的收藏 key
   static const String syncFavoriteKeys = 'syncFavoriteKeys';
+
+  /// 界面模式：auto / tv / phone
+  static const String uiMode = 'uiMode';
+
+  /// 电视端毛玻璃效果，弱盒子可关闭
+  static const String tvGlass = 'tvGlass';
+
+  /// TMDB 剧照 / Logo 持久化缓存（按片名 + 年份）
+  static const String tmdbArtworkCache = 'tmdbArtworkCache';
 }

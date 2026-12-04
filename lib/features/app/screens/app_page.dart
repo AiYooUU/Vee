@@ -22,6 +22,8 @@ import 'package:vee/features/user/providers/cloud_sync_provider.dart';
 import 'package:vee/features/user/providers/resource_line_tick.dart';
 import 'package:vee/features/user/providers/user_settings_provider.dart';
 import 'package:vee/features/user/screens/user_page.dart';
+import 'package:vee/shared/providers/wallpaper_provider.dart';
+import 'package:vee/shared/ui/app_wallpaper.dart';
 import 'package:vee/shared/ui/v_toast.dart';
 import 'package:vee/shared/widgets/shape_loading.dart';
 
@@ -108,16 +110,23 @@ class _AppPageState extends ConsumerState<AppPage> {
     final currentIndex = ref.watch(navIndexProvider);
     final drawerOpen = ref.watch(homeDrawerOpenProvider);
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    final wallpaperUrl = ref.watch(effectiveWallpaperUrlProvider);
+    final wallpaperOn = wallpaperUrl.isNotEmpty;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: overlay,
       child: Scaffold(
         // 悬浮底栏不随键盘上移；搜索页输入框在顶部，无需整体 resize
         resizeToAvoidBottomInset: false,
-        backgroundColor: scheme.surface,
+        backgroundColor: wallpaperOn ? Colors.transparent : scheme.surface,
         extendBody: true,
         body: Stack(
           children: [
+            // 壳层先铺一层，避免子页透明顶栏在切 tab / 返回时透出系统黑底
+            if (wallpaperOn)
+              Positioned.fill(
+                child: AppWallpaper(imageUrl: wallpaperUrl),
+              ),
             Positioned.fill(
               child: appStateAsync.when(
                 error: (error, stack) =>

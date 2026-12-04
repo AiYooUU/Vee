@@ -32,9 +32,15 @@ class _BottomNavBarState extends State<BottomNavBar> {
       }
     }
 
+    // 与首页分类条同一套半透明毛玻璃 tint，壁纸下更透、风格统一。
+    final glassTint = Theme.of(context).brightness == Brightness.dark
+        ? const Color(0x662C2C3A)
+        : const Color(0x99FFFFFF);
+
     return VGlassBar(
       height: AppTokens.bottomNavBarHeight,
       blur: AppTokens.blurMd,
+      tint: glassTint,
       child: Row(
         children: [
           for (var i = 0; i < tabs.length; i++)

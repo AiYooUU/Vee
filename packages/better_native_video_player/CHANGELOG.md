@@ -5,6 +5,85 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.10.0] - 2026-11-24
+
+### Added
+- **`NativeVideoPlayerAudioTrack.isOriginal` marks the original-language
+  track of a dubbed stream**, so an app can label it "English (original)".
+  It is set when the stream marks at least one other audio track as dubbed
+  (HLS `CHARACTERISTICS="public.translation.dubbed"`, as Vimeo's AI dubs do)
+  and this track isn't; a track marked `public.original-content` wins, then
+  the stream's DEFAULT one. A stream without dub markings has no original.
+  Android reads the characteristics from the master playlist, because Media3
+  does not map the dub marking to a role flag.
+
+## [1.9.4] - 2026-11-24
+
+### Fixed
+- **iOS: the quality list is there when the video is ready to play.** 1.9.3
+  sent it about a second after ready (the package downloaded the master
+  playlist again and waited so that request would not compete with startup),
+  so a settings sheet opened right after playback started had no qualities
+  yet. On iOS 15+ the list now comes from AVFoundation's own parse of the
+  master playlist (`AVURLAsset.variants`), which the player needs before it
+  can be ready anyway: no extra request, and no measurable change in time to
+  first frame. iOS 12–14 keep the playlist download. On this path a quality's
+  `url` is empty, as AVFoundation does not expose variant URLs;
+  `setQuality` caps by resolution and bitrate and never used it.
+- **Audio and subtitle tracks are named by their language on Android too, the
+  same as on iOS.** Android showed the HLS `NAME` attribute, which packagers
+  fill with ids (`stream_5`) or their own wording ("Nederlands (AI
+  generated)"), where iOS showed "German", or "Duits" on a Dutch phone. Both
+  platforms now name a track by its language in the device language, with
+  its region when the tag has one ("Portuguese (Brazil)").
+- **Two tracks of the same language stay distinguishable on both
+  platforms.** iOS only sometimes told them apart ("stream_6 - English" on
+  one stream, "English" three times on another). When tracks of the same kind
+  share a language, the `NAME` is added: "English (Commentary)", or just
+  "English 5.1" when the name already contains the language. A sidecar
+  subtitle keeps the label the app passed.
+
+## [1.9.3] - 2026-11-24
+
+### Fixed
+- **iOS: the HLS quality list now reaches Dart.** iOS reads the master
+  playlist a second after the item is ready, so `getAvailableQualities` right
+  after `load()` answered `[]` and `controller.qualities` / `qualitiesStream`
+  stayed empty: apps never showed a quality picker. Native now sends the list
+  with the `qualityChange` event it already sent once the playlist was read
+  (Android too, for its playlist-download fallback), and the controller takes
+  it in. An empty answer from `getAvailableQualities` no longer overwrites a
+  list that already arrived.
+- **Loading a different video drops the previous video's qualities** on both
+  platforms, instead of showing them until the new list arrives. A re-load of
+  the same URL keeps them.
+- **Android: a manual quality pick no longer carries over to the next video.**
+  The pick is set on the player itself, so a 360p pick stayed in force after
+  `load()`; a new video now starts in Auto, as on iOS. The viewport cap is
+  untouched.
+- **iOS: variant URLs with a query string count.** The master playlist parser
+  only took lines ending in `.m3u8`, so signed variant URLs
+  (`video.m3u8?token=…`) and CRLF playlists gave no qualities. It now takes the
+  line after each `#EXT-X-STREAM-INF`, and no longer reads `AVERAGE-BANDWIDTH`
+  as the bitrate.
+
+### Changed
+- **One quality per resolution.** A master playlist that lists a resolution
+  more than once (one variant per codec, audio group or CDN) shows it once in
+  `controller.qualities`, as the variant with the highest bitrate.
+
+## [1.9.2] - 2026-11-17
+
+### Changed
+- **The package passes pub.dev's static analysis on Flutter 3.50 again**
+  (back to 160/160 pub points). Flutter 3.50 deprecates the SDK's
+  `package:flutter/material.dart`, and the player still imports it on purpose
+  so apps that haven't moved to `material_ui` keep their slider colours and
+  ink in fullscreen; that one import is now marked as intended.
+  `PositionCheckpoints` takes `onCheckpoint` through a private named
+  initializing formal, and the Android Picture-in-Picture platform file is
+  formatted. No behaviour or API change: callers still pass `onCheckpoint:`.
+
 ## [1.9.1] - 2026-11-16
 
 ### Fixed

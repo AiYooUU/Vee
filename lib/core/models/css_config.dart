@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:vee/core/models/category.dart';
+import 'package:vee_core/vee_core.dart';
 
 part 'css_config.freezed.dart';
 part 'css_config.g.dart';
@@ -54,6 +55,60 @@ abstract class PlaylistConfig with _$PlaylistConfig {
 
   factory PlaylistConfig.fromJson(Map<String, dynamic> json) =>
       _$PlaylistConfigFromJson(json);
+}
+
+/// 详情页上的简介、演职员、年份、站点自带评分。选择器相对整页。
+class PageMetaConfig {
+  const PageMetaConfig({
+    this.content,
+    this.actor,
+    this.director,
+    this.year,
+    this.area,
+    this.score,
+  });
+
+  final String? content;
+  final String? actor;
+  final String? director;
+  final String? year;
+  final String? area;
+  final String? score;
+
+  bool get isEmpty =>
+      _empty(content) &&
+      _empty(actor) &&
+      _empty(director) &&
+      _empty(year) &&
+      _empty(area) &&
+      _empty(score);
+
+  static bool _empty(String? value) => value == null || value.trim().isEmpty;
+
+  factory PageMetaConfig.fromJson(Map<String, dynamic> json) {
+    String? read(String key) {
+      final value = json[key]?.toString().trim() ?? '';
+      return value.isEmpty ? null : value;
+    }
+
+    return PageMetaConfig(
+      content: read('content'),
+      actor: read('actor'),
+      director: read('director'),
+      year: read('year'),
+      area: read('area'),
+      score: read('score'),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    if (content != null) 'content': content,
+    if (actor != null) 'actor': actor,
+    if (director != null) 'director': director,
+    if (year != null) 'year': year,
+    if (area != null) 'area': area,
+    if (score != null) 'score': score,
+  };
 }
 
 /// 搜索走站点的 JSON 接口，而不是解析搜索结果页。
@@ -215,10 +270,13 @@ abstract class CssConfig with _$CssConfig {
 
     /// 设置后搜索走 JSON 接口，忽略 searchUrl 等页面搜索配置。
     SearchApiConfig? searchApi,
+
+    /// 详情页简介 / 演职员 / 年份 / 站点评分。分组 JSON 的 `detail` 会填到这里。
+    PageMetaConfig? meta,
   }) = _CssConfig;
 
   factory CssConfig.fromJson(Map<String, dynamic> json) =>
-      _$CssConfigFromJson(json);
+      _$CssConfigFromJson(flattenCssConfig(json));
 
   String effectiveListSelector({required bool forSearch}) =>
       forSearch ? (searchListItem ?? listItem) : listItem;

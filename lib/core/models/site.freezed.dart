@@ -15,7 +15,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Site {
 
- String get key; String get name; String get api; String get url; String get spare; int get isUsing; List<Category> get catnml;/// 私密分类（与 [isPrivate] 站源一并展示）。旧线路写在 `cato18`。
+ String get key; String get name; String get api; String get url; String get spare; int get isUsing;/// 普通分类。与 [catPrivate] 一并作为配置分类；CMS 两者都空时从 `?ac=list` 拉。
+ List<Category> get catnml;/// 私密分类（常与 [isPrivate] 站源一起用）。旧线路写在 `cato18`。
+/// 与 [catnml] 同等对待：可单独配置，也可在 CMS 上省略改由接口拉取。
 @JsonKey(readValue: _readCatPrivate) List<Category> get catPrivate; String get skipAd; String get playUrl;@JsonKey(readValue: _readSpider) String get spider;/// 线路声明的私密站源：历史/收藏自动进入私密页，不影响站源可见性。
 /// 旧线路用 `minion` 表示同一件事。
 @JsonKey(name: 'private', readValue: _readPrivate) bool get isPrivate;/// 发布页地址（base64 或明文），域名失效时从这里找新域名。
@@ -251,7 +253,7 @@ return $default(_that.key,_that.name,_that.api,_that.url,_that.spare,_that.isUsi
 @JsonSerializable()
 
 class _Site extends Site {
-  const _Site({required this.key, required this.name, required this.api, required this.url, required this.spare, required this.isUsing, required final  List<Category> catnml, @JsonKey(readValue: _readCatPrivate) final  List<Category> catPrivate = const <Category>[], required this.skipAd, required this.playUrl, @JsonKey(readValue: _readSpider) required this.spider, @JsonKey(name: 'private', readValue: _readPrivate) this.isPrivate = false, this.portal = '', @JsonKey(readValue: _readProbe) final  List<String> portalProbe = const <String>[], @JsonKey(readValue: _readAllowProxy) this.allowProxy = false, @JsonKey(readValue: _readWideCover) this.wideCover = false, @JsonKey(readValue: _readCoverReferer) this.coverReferer = false, this.isHomeSite = false, this.searchable = false, this.enabled = true, @JsonKey(readValue: _readCss) this.css}): _catnml = catnml,_catPrivate = catPrivate,_portalProbe = portalProbe,super._();
+  const _Site({required this.key, required this.name, required this.api, required this.url, required this.spare, required this.isUsing, final  List<Category> catnml = const <Category>[], @JsonKey(readValue: _readCatPrivate) final  List<Category> catPrivate = const <Category>[], required this.skipAd, required this.playUrl, @JsonKey(readValue: _readSpider) required this.spider, @JsonKey(name: 'private', readValue: _readPrivate) this.isPrivate = false, this.portal = '', @JsonKey(readValue: _readProbe) final  List<String> portalProbe = const <String>[], @JsonKey(readValue: _readAllowProxy) this.allowProxy = false, @JsonKey(readValue: _readWideCover) this.wideCover = false, @JsonKey(readValue: _readCoverReferer) this.coverReferer = false, this.isHomeSite = false, this.searchable = false, this.enabled = true, @JsonKey(readValue: _readCss) this.css}): _catnml = catnml,_catPrivate = catPrivate,_portalProbe = portalProbe,super._();
   factory _Site.fromJson(Map<String, dynamic> json) => _$SiteFromJson(json);
 
 @override final  String key;
@@ -260,16 +262,20 @@ class _Site extends Site {
 @override final  String url;
 @override final  String spare;
 @override final  int isUsing;
+/// 普通分类。与 [catPrivate] 一并作为配置分类；CMS 两者都空时从 `?ac=list` 拉。
  final  List<Category> _catnml;
-@override List<Category> get catnml {
+/// 普通分类。与 [catPrivate] 一并作为配置分类；CMS 两者都空时从 `?ac=list` 拉。
+@override@JsonKey() List<Category> get catnml {
   if (_catnml is EqualUnmodifiableListView) return _catnml;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_catnml);
 }
 
-/// 私密分类（与 [isPrivate] 站源一并展示）。旧线路写在 `cato18`。
+/// 私密分类（常与 [isPrivate] 站源一起用）。旧线路写在 `cato18`。
+/// 与 [catnml] 同等对待：可单独配置，也可在 CMS 上省略改由接口拉取。
  final  List<Category> _catPrivate;
-/// 私密分类（与 [isPrivate] 站源一并展示）。旧线路写在 `cato18`。
+/// 私密分类（常与 [isPrivate] 站源一起用）。旧线路写在 `cato18`。
+/// 与 [catnml] 同等对待：可单独配置，也可在 CMS 上省略改由接口拉取。
 @override@JsonKey(readValue: _readCatPrivate) List<Category> get catPrivate {
   if (_catPrivate is EqualUnmodifiableListView) return _catPrivate;
   // ignore: implicit_dynamic_type

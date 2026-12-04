@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:vee/core/constants/cache_keys.dart';
 import 'package:vee/core/models/custom_resource_line.dart';
 import 'package:vee/core/models/site.dart';
+import 'package:vee/core/models/site_catalog.dart';
 import 'package:vee/core/models/css_config.dart';
 import 'package:vee/core/utils/catalog_paths.dart';
 import 'package:vee/core/utils/db.dart';
@@ -46,12 +47,17 @@ class ResourceLines {
   }
 
   /// 读取当前选中线路的站源。未选择任何线路时抛 [ResourceLineException]。
-  static Future<List<Site>> readSelected(String? key) {
+  static Future<List<Site>> readSelected(String? key) async {
+    return (await readSelectedCatalog(key)).sites;
+  }
+
+  /// 读取当前选中线路完整目录（站源 + 可选 wallpaper）。
+  static Future<SiteCatalog> readSelectedCatalog(String? key) {
     final line = isCustom(key) ? findByKey(key!) : null;
     if (line == null) {
       throw ResourceLineException('还没有资源线路，请先在「资源线路」中添加');
     }
-    return readSites(line);
+    return readCatalog(line);
   }
 
   static Future<void> init() async {
@@ -140,8 +146,8 @@ class ResourceLines {
       throw ResourceLineException('找不到本地 JSON 文件');
     }
 
-    final sites = decodeSites(await _readTextFile(snapshot));
-    if (sites.isEmpty) {
+    final catalog = decodeCatalog(await _readTextFile(snapshot));
+    if (catalog.sites.isEmpty) {
       throw ResourceLineException('JSON 中没有可用站源（isUsing 需为 1）');
     }
 
@@ -151,17 +157,21 @@ class ResourceLines {
   }
 
   static Future<List<Site>> readSites(CustomResourceLine line) async {
+    return (await readCatalog(line)).sites;
+  }
+
+  static Future<SiteCatalog> readCatalog(CustomResourceLine line) async {
     if (line.kind == CustomLineKind.remote) {
       if (!isHttpUrl(line.location)) {
         throw ResourceLineException('线路地址需为 http 或 https');
       }
       try {
         final response = await Http().get(path: line.location.trim());
-        final sites = decodeSites(response.data);
-        if (sites.isEmpty) {
+        final catalog = decodeCatalog(response.data);
+        if (catalog.sites.isEmpty) {
           throw ResourceLineException('线路中没有可用站源');
         }
-        return sites;
+        return catalog;
       } on ResourceLineException {
         rethrow;
       } catch (_) {
@@ -169,18 +179,21 @@ class ResourceLines {
       }
     }
 
-    final sites = decodeSites(await _readLocalText(line));
-    if (sites.isEmpty) {
+    final catalog = decodeCatalog(await _readLocalText(line));
+    if (catalog.sites.isEmpty) {
       throw ResourceLineException('JSON 中没有可用站源（isUsing 需为 1）');
     }
-    return sites;
+    return catalog;
   }
 
   /// 解析站源 JSON。支持 `{ "sites": [...] }`，也支持直接的站源数组。
+  static List<Site> decodeSites(dynamic data) => decodeCatalog(data).sites;
+
+  /// 解析站源 JSON。支持 `{ "sites": [...], "wallpaper": "https://..." }`。
   ///
   /// 某一条站源解析失败、声明了更高的 schema，或不认识的线路模式时跳过该条。
   /// 整份文件的 schema 高于当前客户端时直接拒绝。
-  static List<Site> decodeSites(dynamic data) {
+  static SiteCatalog decodeCatalog(dynamic data) {
     try {
       if (data is String) {
         var text = data.trim();
@@ -197,8 +210,12 @@ class ResourceLines {
       if (schema is num && schema.toInt() > supportedSchema) {
         throw ResourceLineException('这条线路需要更新 App 后才能读取');
       }
+      final wallpaperRaw = data['wallpaper'] ?? data['wallpaperUrl'] ?? '';
+      final wallpaperUrl = wallpaperRaw.toString().trim();
       final rawSites = data['sites'];
-      if (rawSites == null) return const [];
+      if (rawSites == null) {
+        return SiteCatalog(sites: const [], wallpaperUrl: wallpaperUrl);
+      }
       if (rawSites is! List) {
         throw ResourceLineException('站源 JSON 格式不正确');
       }
@@ -231,7 +248,7 @@ class ResourceLines {
       if (rawSites.isNotEmpty && sites.isEmpty && skipped == rawSites.length) {
         throw ResourceLineException('站源 JSON 无法解析');
       }
-      return sites;
+      return SiteCatalog(sites: sites, wallpaperUrl: wallpaperUrl);
     } on ResourceLineException {
       rethrow;
     } catch (_) {

@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "wallpaper": "",
   "sites": [
     {
       "key": "demo_panels",
@@ -18,25 +19,39 @@
       "spider": "Css",
       "searchable": true,
       "css": {
-        "categoryUrl": "{base}/vodshow/{id}--------{page}---/",
-        "homeUrl": "{base}/",
-        "searchUrl": "{base}/vodsearch/{wd}----------1---/",
-        "searchPageUrl": "{base}/vodsearch/{wd}----------{page}---/",
-        "searchListItem": "ul.vodlist__media > li",
-        "searchPagination": "numberedPages",
-        "searchLastPageLink": "li.active span.num",
-        "searchMaxPages": 20,
-        "listItem": "ul.vodlist li",
-        "thumb": "a.vodlist__thumb",
-        "picAttr": "data-original",
-        "status": "span.pic-text",
-        "detailReady": ".content__playlist",
-        "playIframe": ".player__video, video, iframe",
-        "playlist": {
-          "mode": "panelsWithHeading",
-          "panel": "div.playlist",
-          "heading": "h3.title",
-          "link": "ul.content__playlist li > a"
+        "list": {
+          "categoryUrl": "{base}/vodshow/{id}--------{page}---/",
+          "homeUrl": "{base}/",
+          "item": "ul.vodlist li",
+          "thumb": "a.vodlist__thumb",
+          "picAttr": "data-original",
+          "status": "span.pic-text",
+          "year": ".year",
+          "score": ".score"
+        },
+        "search": {
+          "url": "{base}/vodsearch/{wd}----------1---/",
+          "pageUrl": "{base}/vodsearch/{wd}----------{page}---/",
+          "item": "ul.vodlist__media > li",
+          "pagination": "numberedPages",
+          "lastPageLink": "li.active span.num",
+          "maxPages": 20
+        },
+        "detail": {
+          "ready": ".content__playlist",
+          "content": ".content__detail .desc",
+          "actor": ".content__detail a[href*='actor']",
+          "director": ".content__detail a[href*='director']",
+          "year": ".content__detail .year",
+          "playlist": {
+            "mode": "panelsWithHeading",
+            "panel": "div.playlist",
+            "heading": "h3.title",
+            "link": "ul.content__playlist li > a"
+          }
+        },
+        "play": {
+          "iframe": ".player__video, video, iframe"
         }
       }
     },
@@ -133,11 +148,6 @@
       "url": "aHR0cHM6Ly9jbXMuZXhhbXBsZS8=",
       "spare": "aHR0cHM6Ly9jbXMuZXhhbXBsZS9hcGkvcHJvdmlkZS92b2Q=",
       "isUsing": 1,
-      "catnml": [
-        { "id": "/", "name": "首页" },
-        { "id": "1", "name": "电影" },
-        { "id": "2", "name": "电视剧" }
-      ],
       "skipAd": "",
       "playUrl": "rule2",
       "spider": "Cms",

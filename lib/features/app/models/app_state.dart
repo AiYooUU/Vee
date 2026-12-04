@@ -9,5 +9,8 @@ abstract class AppState with _$AppState {
     @Default([]) List<Site> siteList,
     String? snackBarMessage,
     @Default(3) int imageSize,
+
+    /// 当前线路 JSON 的 wallpaper；用户自定义壁纸优先于它。
+    @Default('') String catalogWallpaperUrl,
   }) = _AppState;
 }

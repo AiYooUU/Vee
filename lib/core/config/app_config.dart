@@ -30,6 +30,12 @@ abstract final class AppConfig {
     'VEE_DOUBAN_API_KEY',
   );
 
+  /// Optional. Fills Metacritic, and IMDb / 番茄 when WMDB has neither.
+  static const String omdbApiKey = String.fromEnvironment('VEE_OMDB_API_KEY');
+
+  /// Optional. Fills the TMDB score (the /10 mark beside 豆瓣 and IMDb).
+  static const String tmdbApiKey = String.fromEnvironment('VEE_TMDB_API_KEY');
+
   /// Setup / resource-line guide page opened from the first-launch gate.
   /// Empty hides the guide button.
   static const String guideUrl = String.fromEnvironment('VEE_GUIDE_URL');

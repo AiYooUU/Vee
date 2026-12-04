@@ -6,7 +6,6 @@ part of 'video.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-// ignore: unused_element
 Video _$VideoFromJson(Map<String, dynamic> json) => Video(
   vodId: (_readVodId(json, 'vodId') as num).toInt(),
   typeId: (json['type_id'] as num?)?.toInt() ?? 0,
@@ -47,7 +46,6 @@ Map<String, dynamic> _$VideoToJson(Video instance) => <String, dynamic>{
   'vod_down_url': instance.vodDownUrl,
 };
 
-// ignore: unused_element
 Videos _$VideosFromJson(Map<String, dynamic> json) => Videos(
   code: (json['code'] as num?)?.toInt(),
   msg: json['msg'] as String?,

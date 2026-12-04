@@ -10,5 +10,8 @@ abstract class CategoryState with _$CategoryState {
     @Default([]) List<Category> categories,
     Category? selected,
     Site? currentSite,
+
+    /// CMS 在线拉分类时为 true；此期间主页显示整体等待，不露出旧封面。
+    @Default(false) bool isLoading,
   }) = _CategoryState;
 }

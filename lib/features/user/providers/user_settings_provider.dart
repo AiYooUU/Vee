@@ -18,7 +18,8 @@ int normalizeDanmakuFontSize(int size, int min) {
   return size.clamp(lo, 20);
 }
 
-@riverpod
+// keepAlive：门禁确认会在 await 后写线路；仅 ref.read 时 autoDispose 会拆掉 notifier。
+@Riverpod(keepAlive: true)
 class UserSettings extends _$UserSettings {
   @override
   Future<UserSettingsState> build() async {
@@ -53,6 +54,7 @@ class UserSettings extends _$UserSettings {
       );
       final protectPrivateLists =
           DB().get<bool>(CacheKeys.protectPrivateLists) ?? false;
+      final wallpaperUrl = DB().get<String>(CacheKeys.wallpaperUrl) ?? '';
 
       return UserSettingsState(
         useHistory: useHistory,
@@ -69,6 +71,7 @@ class UserSettings extends _$UserSettings {
         danmakuFontSize: danmakuFontSize,
         danmakuFontSizeMin: danmakuFontSizeMin,
         protectPrivateLists: protectPrivateLists,
+        wallpaperUrl: wallpaperUrl,
       );
     } catch (e) {
       return const UserSettingsState();
@@ -180,5 +183,12 @@ class UserSettings extends _$UserSettings {
       state.value!.copyWith(protectPrivateLists: enabled),
     );
     DB().save<bool>(CacheKeys.protectPrivateLists, enabled);
+  }
+
+  /// 移动端全局背景图；空串关闭，回退主题底色
+  void setWallpaperUrl(String url) {
+    final trimmed = url.trim();
+    state = AsyncValue.data(state.value!.copyWith(wallpaperUrl: trimmed));
+    DB().save<String>(CacheKeys.wallpaperUrl, trimmed);
   }
 }

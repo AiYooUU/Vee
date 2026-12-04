@@ -5,5 +5,7 @@
   "VEE_APP_UPDATE_URL": "",
   "VEE_NOTICE_URL": "",
   "VEE_DOUBAN_API_KEY": "",
+  "VEE_OMDB_API_KEY": "",
+  "VEE_TMDB_API_KEY": "",
   "VEE_GUIDE_URL": ""
 }

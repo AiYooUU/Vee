@@ -20,7 +20,7 @@ final class UserSettingsProvider
         argument: null,
         retry: null,
         name: r'userSettingsProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -33,7 +33,7 @@ final class UserSettingsProvider
   UserSettings create() => UserSettings();
 }
 
-String _$userSettingsHash() => r'7defc11b4beec67b3a58a102ff339c6fd8d4c417';
+String _$userSettingsHash() => r'9e46ddff4f9269639c5a3531deba209ba6d61a02';
 
 abstract class _$UserSettings extends $AsyncNotifier<UserSettingsState> {
   FutureOr<UserSettingsState> build();

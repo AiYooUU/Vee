@@ -13,6 +13,7 @@ class VGlassBar extends StatelessWidget {
     this.borderRadius,
     this.blur = AppTokens.blurMd,
     this.padding,
+    this.tint,
   });
 
   final Widget child;
@@ -20,6 +21,7 @@ class VGlassBar extends StatelessWidget {
   final BorderRadius? borderRadius;
   final double blur;
   final EdgeInsetsGeometry? padding;
+  final Color? tint;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +44,7 @@ class VGlassBar extends StatelessWidget {
             height: height,
             padding: padding,
             decoration: BoxDecoration(
-              color: vee.glassFill,
+              color: tint ?? vee.glassFill,
               borderRadius: radius,
               border: Border.all(color: vee.glassBorder, width: 0.6),
             ),

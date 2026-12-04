@@ -12,7 +12,7 @@ abstract final class AppTokens {
 
   // —— Corner radii (3 levels + capsule) ——
   /// Cards, posters, list tiles.
-  static const double radiusCard = 14;
+  static const double radiusCard = 12;
 
   /// Panels, dialogs, section shells, bottom sheets.
   static const double radiusPanel = 24;

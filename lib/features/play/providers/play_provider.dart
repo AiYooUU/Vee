@@ -16,6 +16,7 @@ import 'package:vee/core/utils/db.dart';
 import 'package:vee/core/utils/intro_skip_store.dart';
 import 'package:vee/core/utils/m3u8_cache_manager.dart';
 import 'package:vee/core/utils/play_url_format_cache.dart';
+import 'package:vee/core/utils/tv_form.dart';
 import 'package:vee/core/spiders/spider.dart';
 import 'package:vee/core/utils/video_url_resolver.dart';
 import 'package:vee/core/utils/watch_history_store.dart';
@@ -44,7 +45,11 @@ class PlayNotifier extends _$PlayNotifier {
   Timer? _messageHideTimer;
   Timer? _loadTimeoutTimer;
 
+  /// 交给播放器后的开播等待（不含网页嗅探）。
   static const _loadTimeout = Duration(seconds: 30);
+
+  /// CSS 等站源 WebView 嗅探 + 去广告可能远超 30s；与开播分段计时。
+  static const _resolveTimeout = Duration(seconds: 75);
 
   bool _autoPlay = true;
   bool _skipAd = true;
@@ -119,7 +124,9 @@ class PlayNotifier extends _$PlayNotifier {
     _autoPlay = DB().get<bool>(CacheKeys.autoPlay) ?? true;
     _skipAd = DB().get<bool>(CacheKeys.skipAd) ?? true;
     _useHistory = DB().get<bool>(CacheKeys.useHistory) ?? true;
-    _usePicInPic = DB().get<bool>(CacheKeys.picInPic) ?? true;
+    // 电视上没有画中画；按 Home 后也不该在后台继续出声。
+    _usePicInPic =
+        !TvForm.active.value && (DB().get<bool>(CacheKeys.picInPic) ?? true);
     _decodeMode = VideoDecodeMode.fromStorage(
       DB().get<String>(CacheKeys.videoDecodeMode),
     );
@@ -145,7 +152,12 @@ class PlayNotifier extends _$PlayNotifier {
       allowsPictureInPicture: _usePicInPic,
       canStartPictureInPictureAutomatically: _usePicInPic,
       lockToLandscape: false,
-      preferredOrientations: const [DeviceOrientation.portraitUp],
+      preferredOrientations: TvForm.active.value
+          ? const [
+              DeviceOrientation.landscapeLeft,
+              DeviceOrientation.landscapeRight,
+            ]
+          : const [DeviceOrientation.portraitUp],
     );
 
     // 进页先盖住画面，并打开选集区 shimmer（格式化已与 init 并行，
@@ -206,6 +218,8 @@ class PlayNotifier extends _$PlayNotifier {
           // 且用户仍在播时才把 isBuffering 交给 UI。
           if (playerState == PlayerActivityState.playing) {
             _wantPlayback = true;
+            // 真正开播即收超时；避免 load/play 返回偏晚时 30s 边界误杀。
+            _cancelLoadTimeout();
           } else if (playerState == PlayerActivityState.paused ||
               playerState == PlayerActivityState.completed ||
               playerState == PlayerActivityState.stopped ||
@@ -218,6 +232,7 @@ class PlayNotifier extends _$PlayNotifier {
             isPlaying: playing,
             isBuffering:
                 _wantPlayback && playerState == PlayerActivityState.buffering,
+            showVideoLoading: playing ? false : state.showVideoLoading,
             // 已经播起来就清掉上一集的失败提示，避免错误层盖住新画面
             errorMessage: clearError ? '' : state.errorMessage,
             showRefresh: clearError ? false : state.showRefresh,
@@ -710,7 +725,8 @@ class PlayNotifier extends _$PlayNotifier {
       errorMessage: '',
       showRefresh: false,
     );
-    _armLoadTimeout();
+    // 嗅探 / 去广告单独给更长预算，避免吃掉后面开播的 30s。
+    _armLoadTimeout(duration: _resolveTimeout);
 
     // 立刻停掉上一集画面/声音，避免 resolve（去广告）等待期间仍播旧片源
     try {
@@ -762,8 +778,9 @@ class PlayNotifier extends _$PlayNotifier {
 
       state = state.copyWith(historyPosition: Duration.zero);
       if (generation != _playGeneration) return;
-      // 从这里开始，播放器错误属于这一次 load
+      // 从这里开始，播放器错误属于这一次 load；开播阶段重新计时。
       _suppressPlayerError = false;
+      _armLoadTimeout();
 
       if (videoPlayUrl.startsWith('file://')) {
         final path = videoPlayUrl.replaceFirst('file://', '');
@@ -886,6 +903,11 @@ class PlayNotifier extends _$PlayNotifier {
     final nextSpeed = _speedSteps[(currentIndex + 1) % _speedSteps.length];
     await _controller?.setSpeed(nextSpeed);
     state = state.copyWith(playbackSpeed: nextSpeed);
+  }
+
+  Future<void> setPlaybackSpeed(double speed) async {
+    await _controller?.setSpeed(speed);
+    state = state.copyWith(playbackSpeed: speed);
   }
 
   void nextVideo() {
@@ -1183,14 +1205,16 @@ class PlayNotifier extends _$PlayNotifier {
     });
   }
 
-  void _armLoadTimeout() {
+  void _armLoadTimeout({Duration? duration}) {
     _loadTimeoutTimer?.cancel();
-    _loadTimeoutTimer = Timer(_loadTimeout, () {
+    _loadTimeoutTimer = Timer(duration ?? _loadTimeout, () {
       if (_isDisposed) return;
       if (!state.showVideoLoading) return;
       // 作废进行中的 resolve/load，避免超时后仍成功清掉错误
       _playGeneration++;
       _suppressPlayerError = false;
+      _resolveCancel?.cancel();
+      _takenAheadCancel?.cancel();
       state = state.copyWith(
         errorMessage: '视频加载超时，请重试',
         showVideoLoading: false,
@@ -1278,6 +1302,10 @@ class PlayNotifier extends _$PlayNotifier {
   /// 会导致竖屏片源全屏时先转横再转回，控制栏偶发不显示；再次进全屏时尺寸
   /// 已就绪故正常。
   void _syncSystemUi(bool fullscreen) {
+    if (TvForm.active.value) {
+      unawaited(lockTvChrome());
+      return;
+    }
     if (fullscreen) {
       final brightness =
           VeeTheme.currentBrightness ??
@@ -1381,6 +1409,10 @@ class PlayNotifier extends _$PlayNotifier {
       }());
     }
 
+    if (TvForm.active.value) {
+      unawaited(lockTvChrome());
+      return;
+    }
     try {
       SystemChrome.setPreferredOrientations(const [
         DeviceOrientation.portraitUp,

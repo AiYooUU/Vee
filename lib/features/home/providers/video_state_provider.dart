@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:vee/core/models/category.dart';
 import 'package:vee/core/models/site.dart';
+import 'package:vee/core/models/video.dart';
 import 'package:vee/core/spiders/spider.dart';
+import 'package:vee/core/utils/media_enrichment.dart';
 import 'package:vee/core/utils/spider_manager.dart';
 import 'package:vee/features/home/models/video_state.dart';
 import 'package:vee/features/home/providers/category_state_provider.dart';
@@ -14,10 +18,26 @@ class VideoStateNotifier extends _$VideoStateNotifier {
   int _generation = 0;
   bool _loadingMore = false;
   SpiderCancelToken? _listCancel;
+  SpiderCancelToken? _scoreCancel;
 
   @override
   VideoState build() {
     return const VideoState();
+  }
+
+  /// 切站时立刻清掉旧封面，等分类就绪后再进入封面骨架（由 [loadVideosByCategory]）。
+  void prepareForSiteSwitch(Site site) {
+    _generation++;
+    _loadingMore = false;
+    _listCancel?.cancel();
+    _listCancel = null;
+    _scoreCancel?.cancel();
+    _scoreCancel = null;
+    state = VideoState(
+      isLoading: false,
+      videos: const [],
+      currentSite: site,
+    );
   }
 
   /// 根据分类加载视频列表
@@ -36,6 +56,8 @@ class VideoStateNotifier extends _$VideoStateNotifier {
       _loadingMore = false;
       _listCancel?.cancel();
       _listCancel = SpiderCancelToken();
+      _scoreCancel?.cancel();
+      _scoreCancel = SpiderCancelToken();
     }
     final generation = _generation;
     final cancel = _listCancel;
@@ -98,6 +120,16 @@ class VideoStateNotifier extends _$VideoStateNotifier {
         currentCategory: selectedCategory,
         currentPage: currentPage,
       );
+
+      // 列表先出，评分后台补；进播放页可直接复用 Video.scores。
+      unawaited(
+        _enrichScores(
+          generation: generation,
+          pageVideos: videos,
+          pageStart: isLoadMore ? state.videos.length - videos.length : 0,
+          cancel: _scoreCancel,
+        ),
+      );
     } on SpiderCancelled {
       return;
     } catch (e) {
@@ -120,5 +152,37 @@ class VideoStateNotifier extends _$VideoStateNotifier {
   Future<void> loadMore() async {
     if (!state.canLoadMore || state.isLoading || _loadingMore) return;
     await loadVideosByCategory(isLoadMore: true);
+  }
+
+  Future<void> _enrichScores({
+    required int generation,
+    required List<Video> pageVideos,
+    required int pageStart,
+    SpiderCancelToken? cancel,
+  }) async {
+    if (pageVideos.isEmpty) return;
+    try {
+      await MediaEnrichment.fillAll(
+        pageVideos,
+        cancel: cancel,
+        onProgress: (offset, video) {
+          if (generation != _generation) return;
+          final index = pageStart + offset;
+          final current = state.videos;
+          if (index < 0 || index >= current.length) return;
+          if (current[index].vodId != video.vodId &&
+              current[index].vodName != video.vodName) {
+            return;
+          }
+          final next = List<Video>.from(current);
+          next[index] = video;
+          state = state.copyWith(videos: next);
+        },
+      );
+    } on SpiderCancelled {
+      return;
+    } catch (_) {
+      // 评分失败不影响列表
+    }
   }
 }

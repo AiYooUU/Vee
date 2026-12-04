@@ -19,6 +19,7 @@ class SiteCatalogStore {
   static const schema = 1;
 
   List<Site> _sites = const [];
+  String _wallpaperUrl = '';
   JsonDocumentStore? _store;
   Future<void> _tail = Future<void>.value();
   int _generation = 0;
@@ -26,12 +27,17 @@ class SiteCatalogStore {
 
   bool get isReady => _ready;
 
+  /// 线路 JSON 根级 `wallpaper` / `wallpaperUrl`。
+  String get wallpaperUrl => _wallpaperUrl;
+
   Future<void> init() async {
     if (_ready) return;
     final file = await CatalogPaths.file(fileName);
     _store = JsonDocumentStore(file);
     if (await file.exists()) {
-      _sites = _decode(await file.readAsString());
+      final parsed = _decode(await file.readAsString());
+      _sites = parsed.sites;
+      _wallpaperUrl = parsed.wallpaperUrl;
       _ready = true;
       return;
     }
@@ -48,24 +54,25 @@ class SiteCatalogStore {
       }
     }
     _sites = migrated;
+    _wallpaperUrl = '';
     _ready = true;
     if (migrated.isNotEmpty) {
-      await _write(migrated);
+      await _write(migrated, _wallpaperUrl);
       await DB().remove(CacheKeys.allSites);
     }
   }
 
   List<Site> read() => List<Site>.of(_sites);
 
-  /// 内存立刻换成 [sites]，磁盘按顺序写最新一份。
-  Future<void> save(List<Site> sites) {
+  /// 内存立刻换成 [sites]；[wallpaperUrl] 非 null 时同步更新线路背景。
+  Future<void> save(List<Site> sites, {String? wallpaperUrl}) {
     final next = List<Site>.of(sites);
+    if (wallpaperUrl != null) {
+      _wallpaperUrl = wallpaperUrl.trim();
+    }
     final generation = ++_generation;
     _sites = next;
-    final encoded = jsonEncode({
-      'schema': schema,
-      'sites': next.map((site) => site.toJson()).toList(),
-    });
+    final encoded = _encode(next, _wallpaperUrl);
     final store = _store;
     final result = _tail.then((_) async {
       if (generation != _generation || store == null) return;
@@ -80,31 +87,54 @@ class SiteCatalogStore {
     return result;
   }
 
-  Future<void> _write(List<Site> sites) {
+  Future<void> _write(List<Site> sites, String wallpaperUrl) {
     final store = _store;
     if (store == null) return Future<void>.value();
-    return store.write(
-      jsonEncode({
-        'schema': schema,
-        'sites': sites.map((site) => site.toJson()).toList(),
-      }),
+    return store.write(_encode(sites, wallpaperUrl));
+  }
+
+  String _encode(List<Site> sites, String wallpaperUrl) {
+    final map = <String, dynamic>{
+      'schema': schema,
+      'sites': sites.map((site) => site.toJson()).toList(),
+    };
+    final wallpaper = wallpaperUrl.trim();
+    if (wallpaper.isNotEmpty) {
+      map['wallpaper'] = wallpaper;
+    }
+    return jsonEncode(map);
+  }
+
+  ({List<Site> sites, String wallpaperUrl}) _decode(String raw) {
+    if (raw.trim().isEmpty) {
+      return (sites: const <Site>[], wallpaperUrl: '');
+    }
+    final decoded = jsonDecode(raw);
+    if (decoded is List) {
+      return (sites: _sitesFromList(decoded), wallpaperUrl: '');
+    }
+    if (decoded is! Map) {
+      return (sites: const <Site>[], wallpaperUrl: '');
+    }
+    final schemaValue = decoded['schema'];
+    if (schemaValue is num && schemaValue.toInt() > schema) {
+      debugPrint(
+        '[catalog] sites.json schema $schemaValue is newer than $schema',
+      );
+    }
+    final list = decoded['sites'];
+    if (list is! List) {
+      return (sites: const <Site>[], wallpaperUrl: '');
+    }
+    return (
+      sites: _sitesFromList(list),
+      wallpaperUrl: _readWallpaper(decoded),
     );
   }
 
-  List<Site> _decode(String raw) {
-    if (raw.trim().isEmpty) return const [];
-    final decoded = jsonDecode(raw);
-    if (decoded is List) {
-      return _sitesFromList(decoded);
-    }
-    if (decoded is! Map) return const [];
-    final schemaValue = decoded['schema'];
-    if (schemaValue is num && schemaValue.toInt() > schema) {
-      debugPrint('[catalog] sites.json schema $schemaValue is newer than $schema');
-    }
-    final list = decoded['sites'];
-    if (list is! List) return const [];
-    return _sitesFromList(list);
+  static String _readWallpaper(Map<dynamic, dynamic> data) {
+    final raw = data['wallpaper'] ?? data['wallpaperUrl'] ?? '';
+    return raw.toString().trim();
   }
 
   List<Site> _sitesFromList(List<dynamic> list) {

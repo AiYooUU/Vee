@@ -16,9 +16,12 @@ abstract class Site with _$Site {
     required String url,
     required String spare,
     required int isUsing,
-    required List<Category> catnml,
 
-    /// 私密分类（与 [isPrivate] 站源一并展示）。旧线路写在 `cato18`。
+    /// 普通分类。与 [catPrivate] 一并作为配置分类；CMS 两者都空时从 `?ac=list` 拉。
+    @Default(<Category>[]) List<Category> catnml,
+
+    /// 私密分类（常与 [isPrivate] 站源一起用）。旧线路写在 `cato18`。
+    /// 与 [catnml] 同等对待：可单独配置，也可在 CMS 上省略改由接口拉取。
     @JsonKey(readValue: _readCatPrivate)
     @Default(<Category>[])
     List<Category> catPrivate,

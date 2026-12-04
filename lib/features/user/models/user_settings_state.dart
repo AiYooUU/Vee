@@ -37,5 +37,8 @@ abstract class UserSettingsState with _$UserSettingsState {
 
     /// 打开私密历史/收藏前是否要求指纹或锁屏验证
     @Default(false) bool protectPrivateLists,
+
+    /// 移动端全局背景图 URL；空则回退主题底色
+    @Default('') String wallpaperUrl,
   }) = _UserSettingsState;
 }

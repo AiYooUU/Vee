@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:vee/core/models/play_url.dart';
+import 'package:vee_core/vee_core.dart';
 
 part 'video.g.dart';
 
@@ -45,6 +46,10 @@ class Video {
   final String? vodDownUrl;
   @JsonKey(includeFromJson: false, includeToJson: false)
   final String? detailUrl;
+
+  /// 豆瓣 / IMDb / TMDB / 番茄 / 观众 / MC，以及补上的简介演职员。不进站点 JSON。
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  final MediaProfile? scores;
   @JsonKey(includeFromJson: false, includeToJson: false)
   final Map<String, List<PlayUrl>>? playUrlMap;
 
@@ -68,6 +73,7 @@ class Video {
     this.vodDownUrl,
     this.detailUrl,
     this.playUrlMap,
+    this.scores,
   });
 
   /// 苹果 CMS 各站字段类型不统一（`type_id` 常是字符串），不用生成代码里的强转。
@@ -113,6 +119,7 @@ class Video {
     String? vodDownUrl,
     String? detailUrl,
     Map<String, List<PlayUrl>>? playUrlMap,
+    MediaProfile? scores,
   }) {
     return Video(
       vodId: vodId ?? this.vodId,
@@ -134,17 +141,44 @@ class Video {
       vodDownUrl: vodDownUrl ?? this.vodDownUrl,
       detailUrl: detailUrl ?? this.detailUrl,
       playUrlMap: playUrlMap ?? this.playUrlMap,
+      scores: scores ?? this.scores,
     );
   }
 
-  /// 空评分和 0 分不展示。
+  /// 页面上已经读到的简介、年份、演职员优先；空的和「不详」用 [profile] 补。
+  Video mergeMedia(MediaProfile profile) {
+    if (profile.isEmpty) return this;
+    String? keep(String? current, String? incoming) {
+      if (!_missingMeta(current)) return current;
+      if (_missingMeta(incoming)) return current;
+      return incoming!.trim();
+    }
+
+    return copyWith(
+      vodContent: keep(vodContent, profile.synopsis),
+      vodYear: keep(vodYear, profile.year),
+      vodActor: keep(vodActor, profile.actors),
+      vodDirector: keep(vodDirector, profile.directors),
+      vodArea: keep(vodArea, profile.area),
+      scores: profile,
+    );
+  }
+
+  /// 空评分和 0 分不展示。有多来源评分时，手机端只用豆瓣，没有再用后面的。
   String? get displayScore {
+    final remote = scores?.primary?.compact ?? '';
+    if (remote.isNotEmpty) return remote;
     final raw = (vodScore ?? '').trim();
     if (raw.isEmpty) return null;
     final value = double.tryParse(raw);
     if (value != null && value == 0) return null;
     return raw;
   }
+}
+
+bool _missingMeta(String? value) {
+  final text = (value ?? '').trim();
+  return text.isEmpty || text == '不详' || text == '未知';
 }
 
 /// 读取VodId

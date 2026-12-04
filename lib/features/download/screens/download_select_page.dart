@@ -14,6 +14,7 @@ import 'package:vee/shared/ui/v_toast.dart';
 import 'package:vee/shared/widgets/app_empty_state.dart';
 import 'package:vee/shared/widgets/app_scaffold.dart';
 import 'package:vee/shared/widgets/app_section_card.dart';
+import 'package:vee/shared/widgets/selection_bottom_bar.dart';
 
 class DownloadSelectPage extends ConsumerStatefulWidget {
   const DownloadSelectPage({
@@ -128,17 +129,15 @@ class _DownloadSelectPageState extends ConsumerState<DownloadSelectPage> {
                             ),
                           ),
                         ),
-                        TextButton(
-                          onPressed: entry.value.isEmpty
-                              ? null
-                              : () => _toggleVendorSelectAll(
-                                  entry.key,
-                                  entry.value.length,
-                                ),
-                          child: Text(
-                            _isVendorAllSelected(entry.key, entry.value.length)
-                                ? '取消全选'
-                                : '全选',
+                        SelectAllControl(
+                          enabled: entry.value.isNotEmpty,
+                          allSelected: _isVendorAllSelected(
+                            entry.key,
+                            entry.value.length,
+                          ),
+                          onToggle: () => _toggleVendorSelectAll(
+                            entry.key,
+                            entry.value.length,
                           ),
                         ),
                       ],

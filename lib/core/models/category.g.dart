@@ -11,6 +11,11 @@ _Category _$CategoryFromJson(Map<String, dynamic> json) => _Category(
   name: json['name'] as String,
   url: json['url'] as String? ?? '',
   pageUrl: json['pageUrl'] as String? ?? '',
+  children:
+      (json['children'] as List<dynamic>?)
+          ?.map((e) => Category.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <Category>[],
 );
 
 Map<String, dynamic> _$CategoryToJson(_Category instance) => <String, dynamic>{
@@ -18,6 +23,7 @@ Map<String, dynamic> _$CategoryToJson(_Category instance) => <String, dynamic>{
   'name': instance.name,
   'url': instance.url,
   'pageUrl': instance.pageUrl,
+  'children': instance.children,
 };
 
 _Categories _$CategoriesFromJson(Map<String, dynamic> json) => _Categories(

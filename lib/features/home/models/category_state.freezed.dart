@@ -14,7 +14,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CategoryState {
 
- List<Category> get categories; Category? get selected; Site? get currentSite;
+ List<Category> get categories; Category? get selected; Site? get currentSite;/// CMS 在线拉分类时为 true；此期间主页显示整体等待，不露出旧封面。
+ bool get isLoading;
 /// Create a copy of CategoryState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +26,16 @@ $CategoryStateCopyWith<CategoryState> get copyWith => _$CategoryStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CategoryState&&const DeepCollectionEquality().equals(other.categories, categories)&&(identical(other.selected, selected) || other.selected == selected)&&(identical(other.currentSite, currentSite) || other.currentSite == currentSite));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CategoryState&&const DeepCollectionEquality().equals(other.categories, categories)&&(identical(other.selected, selected) || other.selected == selected)&&(identical(other.currentSite, currentSite) || other.currentSite == currentSite)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(categories),selected,currentSite);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(categories),selected,currentSite,isLoading);
 
 @override
 String toString() {
-  return 'CategoryState(categories: $categories, selected: $selected, currentSite: $currentSite)';
+  return 'CategoryState(categories: $categories, selected: $selected, currentSite: $currentSite, isLoading: $isLoading)';
 }
 
 
@@ -45,7 +46,7 @@ abstract mixin class $CategoryStateCopyWith<$Res>  {
   factory $CategoryStateCopyWith(CategoryState value, $Res Function(CategoryState) _then) = _$CategoryStateCopyWithImpl;
 @useResult
 $Res call({
- List<Category> categories, Category? selected, Site? currentSite
+ List<Category> categories, Category? selected, Site? currentSite, bool isLoading
 });
 
 
@@ -62,12 +63,13 @@ class _$CategoryStateCopyWithImpl<$Res>
 
 /// Create a copy of CategoryState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? categories = null,Object? selected = freezed,Object? currentSite = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? categories = null,Object? selected = freezed,Object? currentSite = freezed,Object? isLoading = null,}) {
   return _then(_self.copyWith(
 categories: null == categories ? _self.categories : categories // ignore: cast_nullable_to_non_nullable
 as List<Category>,selected: freezed == selected ? _self.selected : selected // ignore: cast_nullable_to_non_nullable
 as Category?,currentSite: freezed == currentSite ? _self.currentSite : currentSite // ignore: cast_nullable_to_non_nullable
-as Site?,
+as Site?,isLoading: null == isLoading ? _self.isLoading : isLoading // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 /// Create a copy of CategoryState
@@ -176,10 +178,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<Category> categories,  Category? selected,  Site? currentSite)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<Category> categories,  Category? selected,  Site? currentSite,  bool isLoading)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CategoryState() when $default != null:
-return $default(_that.categories,_that.selected,_that.currentSite);case _:
+return $default(_that.categories,_that.selected,_that.currentSite,_that.isLoading);case _:
   return orElse();
 
 }
@@ -197,10 +199,10 @@ return $default(_that.categories,_that.selected,_that.currentSite);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<Category> categories,  Category? selected,  Site? currentSite)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<Category> categories,  Category? selected,  Site? currentSite,  bool isLoading)  $default,) {final _that = this;
 switch (_that) {
 case _CategoryState():
-return $default(_that.categories,_that.selected,_that.currentSite);case _:
+return $default(_that.categories,_that.selected,_that.currentSite,_that.isLoading);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -217,10 +219,10 @@ return $default(_that.categories,_that.selected,_that.currentSite);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<Category> categories,  Category? selected,  Site? currentSite)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<Category> categories,  Category? selected,  Site? currentSite,  bool isLoading)?  $default,) {final _that = this;
 switch (_that) {
 case _CategoryState() when $default != null:
-return $default(_that.categories,_that.selected,_that.currentSite);case _:
+return $default(_that.categories,_that.selected,_that.currentSite,_that.isLoading);case _:
   return null;
 
 }
@@ -232,7 +234,7 @@ return $default(_that.categories,_that.selected,_that.currentSite);case _:
 
 
 class _CategoryState implements CategoryState {
-  const _CategoryState({final  List<Category> categories = const [], this.selected, this.currentSite}): _categories = categories;
+  const _CategoryState({final  List<Category> categories = const [], this.selected, this.currentSite, this.isLoading = false}): _categories = categories;
   
 
  final  List<Category> _categories;
@@ -244,6 +246,8 @@ class _CategoryState implements CategoryState {
 
 @override final  Category? selected;
 @override final  Site? currentSite;
+/// CMS 在线拉分类时为 true；此期间主页显示整体等待，不露出旧封面。
+@override@JsonKey() final  bool isLoading;
 
 /// Create a copy of CategoryState
 /// with the given fields replaced by the non-null parameter values.
@@ -255,16 +259,16 @@ _$CategoryStateCopyWith<_CategoryState> get copyWith => __$CategoryStateCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CategoryState&&const DeepCollectionEquality().equals(other._categories, _categories)&&(identical(other.selected, selected) || other.selected == selected)&&(identical(other.currentSite, currentSite) || other.currentSite == currentSite));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CategoryState&&const DeepCollectionEquality().equals(other._categories, _categories)&&(identical(other.selected, selected) || other.selected == selected)&&(identical(other.currentSite, currentSite) || other.currentSite == currentSite)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_categories),selected,currentSite);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_categories),selected,currentSite,isLoading);
 
 @override
 String toString() {
-  return 'CategoryState(categories: $categories, selected: $selected, currentSite: $currentSite)';
+  return 'CategoryState(categories: $categories, selected: $selected, currentSite: $currentSite, isLoading: $isLoading)';
 }
 
 
@@ -275,7 +279,7 @@ abstract mixin class _$CategoryStateCopyWith<$Res> implements $CategoryStateCopy
   factory _$CategoryStateCopyWith(_CategoryState value, $Res Function(_CategoryState) _then) = __$CategoryStateCopyWithImpl;
 @override @useResult
 $Res call({
- List<Category> categories, Category? selected, Site? currentSite
+ List<Category> categories, Category? selected, Site? currentSite, bool isLoading
 });
 
 
@@ -292,12 +296,13 @@ class __$CategoryStateCopyWithImpl<$Res>
 
 /// Create a copy of CategoryState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? categories = null,Object? selected = freezed,Object? currentSite = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? categories = null,Object? selected = freezed,Object? currentSite = freezed,Object? isLoading = null,}) {
   return _then(_CategoryState(
 categories: null == categories ? _self._categories : categories // ignore: cast_nullable_to_non_nullable
 as List<Category>,selected: freezed == selected ? _self.selected : selected // ignore: cast_nullable_to_non_nullable
 as Category?,currentSite: freezed == currentSite ? _self.currentSite : currentSite // ignore: cast_nullable_to_non_nullable
-as Site?,
+as Site?,isLoading: null == isLoading ? _self.isLoading : isLoading // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

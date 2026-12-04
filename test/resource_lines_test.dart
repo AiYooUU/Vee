@@ -34,6 +34,21 @@ void main() {
     expect(sites.map((item) => item.key), ['demo']);
   });
 
+  test('reads optional wallpaper from catalog root', () {
+    final catalog = ResourceLines.decodeCatalog({
+      'schema': 1,
+      'wallpaper': ' https://cdn.example.com/bg.jpg ',
+      'sites': [site],
+    });
+    expect(catalog.wallpaperUrl, 'https://cdn.example.com/bg.jpg');
+    expect(catalog.sites.single.key, 'demo');
+
+    final empty = ResourceLines.decodeCatalog({
+      'sites': [site],
+    });
+    expect(empty.wallpaperUrl, isEmpty);
+  });
+
   test('decodes a raw site array from text', () {
     final sites = ResourceLines.decodeSites(jsonEncode([site]));
 

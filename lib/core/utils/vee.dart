@@ -6,6 +6,7 @@ import 'package:vee/core/constants/const.dart';
 import 'package:vee/core/models/app_update.dart';
 import 'package:vee/core/models/favorite.dart';
 import 'package:vee/core/models/site.dart';
+import 'package:vee/core/models/site_catalog.dart';
 import 'package:vee/core/models/notice.dart';
 import 'package:vee/core/models/video.dart';
 import 'package:vee/core/utils/db.dart';
@@ -19,8 +20,13 @@ class Vee {
   Vee._();
 
   /// 加载当前资源线路的站源列表：远程地址拉取，或读取本地 JSON。
-  static Future<List<Site>> loadSelectedLineSites() {
-    return ResourceLines.readSelected(
+  static Future<List<Site>> loadSelectedLineSites() async {
+    return (await loadSelectedLineCatalog()).sites;
+  }
+
+  /// 加载当前线路完整目录（站源 + 可选 wallpaper）。
+  static Future<SiteCatalog> loadSelectedLineCatalog() {
+    return ResourceLines.readSelectedCatalog(
       DB().get<String>(CacheKeys.resourceLine),
     );
   }
@@ -32,11 +38,20 @@ class Vee {
   }
 
   /// 缓存站源列表。正文写在应用支持目录，不再放进 SharedPreferences。
-  static Future<void> saveSites(String key, List<Site> sites) {
-    return SiteCatalogStore.instance.save(sites);
+  /// [wallpaperUrl] 非 null 时写入线路默认背景（通常来自线路 JSON）。
+  static Future<void> saveSites(
+    String key,
+    List<Site> sites, {
+    String? wallpaperUrl,
+  }) {
+    return SiteCatalogStore.instance.save(sites, wallpaperUrl: wallpaperUrl);
   }
 
   static List<Site> cachedSites() => SiteCatalogStore.instance.read();
+
+  /// 当前缓存线路的默认背景图。
+  static String catalogWallpaperUrl() =>
+      SiteCatalogStore.instance.wallpaperUrl;
 
   /// 检查通知（远程 JSON）；未配置地址时不弹。
   static Future<Notice> checkNotice() async {

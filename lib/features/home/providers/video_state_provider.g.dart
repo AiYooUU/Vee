@@ -42,7 +42,7 @@ final class VideoStateNotifierProvider
 }
 
 String _$videoStateNotifierHash() =>
-    r'f871bfc84bb021d81e4eda210bbc8f535c840197';
+    r'91bf51f9e7caecbc370908023cd25499600a3b3e';
 
 abstract class _$VideoStateNotifier extends $Notifier<VideoState> {
   VideoState build();

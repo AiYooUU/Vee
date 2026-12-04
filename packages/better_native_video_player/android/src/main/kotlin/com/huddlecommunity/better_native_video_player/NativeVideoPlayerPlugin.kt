@@ -245,6 +245,7 @@ class NativeVideoPlayerPlugin(
                         result.error("INVALID_ARGUMENT", "url is required", null)
                         return@setMethodCallHandler
                     }
+                    @Suppress("UNCHECKED_CAST")
                     val headers = com.huddlecommunity.better_native_video_player.handlers.VideoPlayerMethodHandler.stringMapOf(args["headers"])
                     val precacheBytes = (args["precacheBytes"] as? Number)?.toLong()
                         ?: VideoCacheManager.DEFAULT_PRECACHE_BYTES

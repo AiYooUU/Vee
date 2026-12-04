@@ -2,6 +2,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vee/core/enums/loading_size.dart';
+import 'package:vee/core/enums/loading_type.dart';
 import 'package:vee/core/models/category.dart';
 import 'package:vee/core/models/site.dart';
 import 'package:vee/core/models/video.dart';
@@ -18,10 +20,13 @@ import 'package:vee/features/home/screens/widgets/category_ui.dart';
 import 'package:vee/features/home/screens/widgets/site_drawer.dart';
 import 'package:vee/features/home/screens/widgets/video_ui.dart';
 import 'package:vee/route.dart';
+import 'package:vee/shared/ui/v_glass.dart';
+import 'package:vee/shared/ui/v_glass_bar.dart';
 import 'package:vee/shared/ui/v_toast.dart';
 import 'package:vee/shared/widgets/app_empty_state.dart';
 import 'package:vee/shared/widgets/app_scaffold.dart';
 import 'package:vee/shared/widgets/notice_alert.dart';
+import 'package:vee/shared/widgets/shape_loading.dart';
 import 'package:vee/shared/widgets/update.dart';
 import 'package:shimmer_animation/shimmer_animation.dart';
 
@@ -74,7 +79,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   /// 初始化
-  void _initializeHome() {
+  Future<void> _initializeHome() async {
     final appState = ref.read(appStateProvider).value;
     if (appState == null || appState.siteList.isEmpty) return;
 
@@ -83,10 +88,14 @@ class _HomePageState extends ConsumerState<HomePage> {
         appState.siteList.first;
 
     ref
+        .read(videoStateProvider.notifier)
+        .prepareForSiteSwitch(_currentSite!);
+    await ref
         .read(categoryStateProvider.notifier)
         .loadCategoriesBySite(_currentSite!);
+    if (!mounted) return;
 
-    ref.read(videoStateProvider.notifier).loadVideosByCategory();
+    await ref.read(videoStateProvider.notifier).loadVideosByCategory();
   }
 
   /// 启动弹窗：先通知，再升级（依次显示，避免叠层）
@@ -139,13 +148,19 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   /// 更改站源
-  void _onSiteChanged(Site newSite) {
+  Future<void> _onSiteChanged(Site newSite) async {
     setState(() {
       _currentSite = newSite;
     });
 
-    ref.read(categoryStateProvider.notifier).loadCategoriesBySite(newSite);
-    ref.read(videoStateProvider.notifier).loadVideosByCategory();
+    // 先清旧封面；CMS 拉分类期间走整体等待，分类就绪后再进封面骨架。
+    ref.read(videoStateProvider.notifier).prepareForSiteSwitch(newSite);
+    await ref
+        .read(categoryStateProvider.notifier)
+        .loadCategoriesBySite(newSite);
+    if (!mounted) return;
+
+    await ref.read(videoStateProvider.notifier).loadVideosByCategory();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _scrollCategoriesToStart();
       _scrollVideosToTop(animate: false);
@@ -264,6 +279,9 @@ class _HomePageState extends ConsumerState<HomePage> {
     });
 
     bool wideCover = categoryState.currentSite?.wideCover ?? false;
+    final glassTint = Theme.of(context).brightness == Brightness.dark
+        ? const Color(0x662C2C3A)
+        : const Color(0x99FFFFFF);
 
     if (appState.value?.siteList.isEmpty ?? false) {
       return _noSiteView(context);
@@ -282,7 +300,8 @@ class _HomePageState extends ConsumerState<HomePage> {
           );
         }
         return AppScaffold(
-          backgroundColor: Theme.of(context).colorScheme.surface,
+          backgroundColor: Colors.transparent,
+          extendBodyBehindAppBar: true,
           onDrawerChanged: (isOpened) {
             ref.read(homeDrawerOpenProvider.notifier).setOpen(isOpened);
           },
@@ -349,47 +368,52 @@ class _HomePageState extends ConsumerState<HomePage> {
             loading: () => null,
           ),
           body: Padding(
-            padding: const EdgeInsets.fromLTRB(
+            padding: EdgeInsets.fromLTRB(
               AppTokens.spaceSm,
-              0,
+              MediaQuery.paddingOf(context).top + kToolbarHeight,
               AppTokens.spaceSm,
               0,
             ),
             child: Column(
               children: [
-                Container(
+                VGlassBar(
                   height: 48 * AppTokens.uiScale(context),
-                  width: double.infinity,
+                  blur: AppTokens.blurMd,
+                  tint: glassTint,
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppTokens.spaceSm,
                     vertical: AppTokens.spaceSm,
                   ),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerLow,
-                    borderRadius: AppTokens.borderCapsule,
-                  ),
-                  child: CategoryBar(
-                    categories: categoryState.categories,
-                    selected: categoryState.selected,
-                    scrollController: _categoryScrollController,
-                    onChanged: _onCategoryChanged,
-                  ),
+                  child: categoryState.isLoading
+                      ? const CategoryBarSkeleton()
+                      : CategoryBar(
+                          categories: categoryState.categories,
+                          selected: categoryState.selected,
+                          scrollController: _categoryScrollController,
+                          onChanged: _onCategoryChanged,
+                        ),
                 ),
                 const SizedBox(height: AppTokens.spaceSm),
                 Expanded(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surfaceContainerLow,
-                      borderRadius: AppTokens.borderCard,
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: (videoState.error ?? '').isNotEmpty
+                  child: VGlass(
+                    borderRadius: AppTokens.borderCard,
+                    blur: AppTokens.blurMd,
+                    tint: glassTint,
+                    child: categoryState.isLoading
+                        ? const ShapeLoading(
+                            size: LoadingSize.medium,
+                            type: LoadingType.square,
+                            backgroundColor: Colors.transparent,
+                          )
+                        : (videoState.error ?? '').isNotEmpty
                         ? _errorView(context, videoState.error ?? '')
                         : _videoItemUI(
                             context,
                             videoState.isLoading,
                             wideCover,
-                            wideCover ? 1 : appState.value?.imageSize ?? 3,
+                            wideCover
+                                ? 1
+                                : appState.value?.imageSize ?? 3,
                             0.69,
                             _currentSite,
                             videoState.canLoadMore,

@@ -1,6 +1,6 @@
-# Vee patches on better_native_video_player 1.9.1
+# Vee patches on better_native_video_player 1.10.0
 
-Vendored from pub.dev 1.9.1 (MIT). Only `lib/`, `android/`, `ios/`,
+Vendored from pub.dev 1.10.0 (MIT). Only `lib/`, `android/`, `ios/`,
 `pubspec.yaml`, `LICENSE`, `CHANGELOG.md` and `analysis_options.yaml` are kept.
 Every change carries the search marker `PATCH(Vee)`.
 

@@ -44,9 +44,9 @@ class UserPage extends ConsumerWidget {
             surfaceTintColor: Colors.transparent,
             title: Text(
               '我的',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
             centerTitle: false,
           ),
@@ -76,6 +76,14 @@ class UserPage extends ConsumerWidget {
                       ),
                       _navTile(
                         context,
+                        icon: Icons.favorite_rounded,
+                        iconColor: const Color(0xFFEF4444),
+                        title: '我的收藏',
+                        onTap: () =>
+                            Navigator.pushNamed(context, AppRoute.favorite),
+                      ),
+                      _navTile(
+                        context,
                         icon: Icons.save_alt_rounded,
                         iconColor: const Color(0xFF3B82F6),
                         title: '我的下载',
@@ -83,14 +91,6 @@ class UserPage extends ConsumerWidget {
                           context,
                           AppRoute.downloadManager,
                         ),
-                      ),
-                      _navTile(
-                        context,
-                        icon: Icons.favorite_rounded,
-                        iconColor: const Color(0xFFEF4444),
-                        title: '我的收藏',
-                        onTap: () =>
-                            Navigator.pushNamed(context, AppRoute.favorite),
                       ),
                       _navTile(
                         context,
@@ -204,10 +204,7 @@ class UserPage extends ConsumerWidget {
       children: [
         ListTile(
           dense: true,
-          leading: IconBadge(
-            icon: icon,
-            color: iconColor ?? scheme.primary,
-          ),
+          leading: IconBadge(icon: icon, color: iconColor ?? scheme.primary),
           title: Text(
             title,
             style: Theme.of(
@@ -310,10 +307,7 @@ class UserPage extends ConsumerWidget {
                   child: Image.asset(assetPath, fit: BoxFit.contain),
                 ),
                 const SizedBox(height: 5),
-                Text(
-                  content,
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
+                Text(content, style: Theme.of(context).textTheme.bodyMedium),
               ],
             ),
           ),

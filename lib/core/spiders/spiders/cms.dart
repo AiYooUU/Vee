@@ -6,10 +6,69 @@ import 'package:vee/core/spiders/spider.dart';
 import 'package:vee/core/utils/upstream_fetch.dart';
 import 'package:vee/core/utils/vee.dart';
 
-class Cms implements ISpider {
+class Cms extends ISpider {
   final Site site;
 
   Cms(this.site);
+
+  /// 从 `?ac=list` 的 `class` 构建分类树。
+  ///
+  /// `type_pid == 0` 为一级；有子项时只作展开标题，叶子（含无子一级）可点选拉片。
+  Future<List<Category>> fetchCategories() async {
+    final primary = Vee.decodeSiteUrl(site.api);
+    final spare = Vee.decodeSiteUrl(site.spare);
+    var data = await _loadJson(primary, '?ac=list');
+    if (data == null && spare.isNotEmpty && spare != primary) {
+      data = await _loadJson(spare, '?ac=list');
+    }
+    if (data == null) {
+      throw StateError('CMS category request failed');
+    }
+    return buildCategoriesFromClass(data['class']);
+  }
+
+  /// 将苹果 CMS `class` 数组转成带「首页」的分类树（便于单测）。
+  static List<Category> buildCategoriesFromClass(Object? raw) {
+    if (raw is! List) {
+      return const [Category(id: '/', name: '首页')];
+    }
+
+    final rows = <Map<String, dynamic>>[
+      for (final e in raw)
+        if (e is Map) Map<String, dynamic>.from(e),
+    ];
+
+    final childrenByPid = <String, List<Category>>{};
+    for (final row in rows) {
+      final pid = '${row['type_pid'] ?? 0}';
+      if (pid == '0') continue;
+      final id = '${row['type_id'] ?? ''}';
+      final name = '${row['type_name'] ?? ''}'.trim();
+      if (id.isEmpty || name.isEmpty) continue;
+      childrenByPid.putIfAbsent(pid, () => []).add(Category(id: id, name: name));
+    }
+
+    final roots = <Category>[];
+    for (final row in rows) {
+      final pid = '${row['type_pid'] ?? 0}';
+      if (pid != '0') continue;
+      final id = '${row['type_id'] ?? ''}';
+      final name = '${row['type_name'] ?? ''}'.trim();
+      if (id.isEmpty || name.isEmpty) continue;
+      roots.add(
+        Category(
+          id: id,
+          name: name,
+          children: List<Category>.unmodifiable(childrenByPid[id] ?? const []),
+        ),
+      );
+    }
+
+    return [
+      const Category(id: '/', name: '首页'),
+      ...roots,
+    ];
+  }
 
   /// 根据视频分类获取视频列表
   /// 分类：[category]

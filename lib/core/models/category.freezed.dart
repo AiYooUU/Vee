@@ -17,7 +17,8 @@ mixin _$Category {
 
  String get id; String get name;/// 第 1 页地址，支持 `{base}` `{id}`。空则用站源 `categoryUrl` / `homeUrl`。
  String get url;/// 第 2 页及以后，支持 `{base}` `{id}` `{page}` `{-page}` `{/page}`。
- String get pageUrl;
+ String get pageUrl;/// 子分类（CMS `type_pid != 0`）；非空时顶栏显示三角并可展开。
+ List<Category> get children;
 /// Create a copy of Category
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,16 +31,16 @@ $CategoryCopyWith<Category> get copyWith => _$CategoryCopyWithImpl<Category>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Category&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.url, url) || other.url == url)&&(identical(other.pageUrl, pageUrl) || other.pageUrl == pageUrl));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Category&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.url, url) || other.url == url)&&(identical(other.pageUrl, pageUrl) || other.pageUrl == pageUrl)&&const DeepCollectionEquality().equals(other.children, children));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,url,pageUrl);
+int get hashCode => Object.hash(runtimeType,id,name,url,pageUrl,const DeepCollectionEquality().hash(children));
 
 @override
 String toString() {
-  return 'Category(id: $id, name: $name, url: $url, pageUrl: $pageUrl)';
+  return 'Category(id: $id, name: $name, url: $url, pageUrl: $pageUrl, children: $children)';
 }
 
 
@@ -50,7 +51,7 @@ abstract mixin class $CategoryCopyWith<$Res>  {
   factory $CategoryCopyWith(Category value, $Res Function(Category) _then) = _$CategoryCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String url, String pageUrl
+ String id, String name, String url, String pageUrl, List<Category> children
 });
 
 
@@ -67,13 +68,14 @@ class _$CategoryCopyWithImpl<$Res>
 
 /// Create a copy of Category
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? url = null,Object? pageUrl = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? url = null,Object? pageUrl = null,Object? children = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
 as String,pageUrl: null == pageUrl ? _self.pageUrl : pageUrl // ignore: cast_nullable_to_non_nullable
-as String,
+as String,children: null == children ? _self.children : children // ignore: cast_nullable_to_non_nullable
+as List<Category>,
   ));
 }
 
@@ -158,10 +160,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String url,  String pageUrl)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String url,  String pageUrl,  List<Category> children)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Category() when $default != null:
-return $default(_that.id,_that.name,_that.url,_that.pageUrl);case _:
+return $default(_that.id,_that.name,_that.url,_that.pageUrl,_that.children);case _:
   return orElse();
 
 }
@@ -179,10 +181,10 @@ return $default(_that.id,_that.name,_that.url,_that.pageUrl);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String url,  String pageUrl)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String url,  String pageUrl,  List<Category> children)  $default,) {final _that = this;
 switch (_that) {
 case _Category():
-return $default(_that.id,_that.name,_that.url,_that.pageUrl);case _:
+return $default(_that.id,_that.name,_that.url,_that.pageUrl,_that.children);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -199,10 +201,10 @@ return $default(_that.id,_that.name,_that.url,_that.pageUrl);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String url,  String pageUrl)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String url,  String pageUrl,  List<Category> children)?  $default,) {final _that = this;
 switch (_that) {
 case _Category() when $default != null:
-return $default(_that.id,_that.name,_that.url,_that.pageUrl);case _:
+return $default(_that.id,_that.name,_that.url,_that.pageUrl,_that.children);case _:
   return null;
 
 }
@@ -213,8 +215,8 @@ return $default(_that.id,_that.name,_that.url,_that.pageUrl);case _:
 /// @nodoc
 @JsonSerializable()
 
-class _Category implements Category {
-  const _Category({required this.id, required this.name, this.url = '', this.pageUrl = ''});
+class _Category extends Category {
+  const _Category({required this.id, required this.name, this.url = '', this.pageUrl = '', final  List<Category> children = const <Category>[]}): _children = children,super._();
   factory _Category.fromJson(Map<String, dynamic> json) => _$CategoryFromJson(json);
 
 @override final  String id;
@@ -223,6 +225,15 @@ class _Category implements Category {
 @override@JsonKey() final  String url;
 /// 第 2 页及以后，支持 `{base}` `{id}` `{page}` `{-page}` `{/page}`。
 @override@JsonKey() final  String pageUrl;
+/// 子分类（CMS `type_pid != 0`）；非空时顶栏显示三角并可展开。
+ final  List<Category> _children;
+/// 子分类（CMS `type_pid != 0`）；非空时顶栏显示三角并可展开。
+@override@JsonKey() List<Category> get children {
+  if (_children is EqualUnmodifiableListView) return _children;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_children);
+}
+
 
 /// Create a copy of Category
 /// with the given fields replaced by the non-null parameter values.
@@ -237,16 +248,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Category&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.url, url) || other.url == url)&&(identical(other.pageUrl, pageUrl) || other.pageUrl == pageUrl));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Category&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.url, url) || other.url == url)&&(identical(other.pageUrl, pageUrl) || other.pageUrl == pageUrl)&&const DeepCollectionEquality().equals(other._children, _children));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,url,pageUrl);
+int get hashCode => Object.hash(runtimeType,id,name,url,pageUrl,const DeepCollectionEquality().hash(_children));
 
 @override
 String toString() {
-  return 'Category(id: $id, name: $name, url: $url, pageUrl: $pageUrl)';
+  return 'Category(id: $id, name: $name, url: $url, pageUrl: $pageUrl, children: $children)';
 }
 
 
@@ -257,7 +268,7 @@ abstract mixin class _$CategoryCopyWith<$Res> implements $CategoryCopyWith<$Res>
   factory _$CategoryCopyWith(_Category value, $Res Function(_Category) _then) = __$CategoryCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String url, String pageUrl
+ String id, String name, String url, String pageUrl, List<Category> children
 });
 
 
@@ -274,13 +285,14 @@ class __$CategoryCopyWithImpl<$Res>
 
 /// Create a copy of Category
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? url = null,Object? pageUrl = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? url = null,Object? pageUrl = null,Object? children = null,}) {
   return _then(_Category(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
 as String,pageUrl: null == pageUrl ? _self.pageUrl : pageUrl // ignore: cast_nullable_to_non_nullable
-as String,
+as String,children: null == children ? _self._children : children // ignore: cast_nullable_to_non_nullable
+as List<Category>,
   ));
 }
 

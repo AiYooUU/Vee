@@ -1,5 +1,6 @@
 import 'package:vee/core/models/category.dart';
 import 'package:vee/core/models/video.dart';
+import 'package:vee_core/vee_core.dart';
 
 /// 离开页面或换一条请求时取消还在进行的抓取。
 class SpiderCancelToken {
@@ -45,7 +46,7 @@ class SearchSlice {
   static const empty = SearchSlice(videos: <Video>[]);
 }
 
-interface class ISpider {
+class ISpider {
   /// 根据视频分类获取视频列表
   /// [category] 分类
   /// [page] 页码
@@ -84,6 +85,28 @@ interface class ISpider {
     SpiderCancelToken? cancel,
   }) async {
     return '';
+  }
+
+  /// 补详情页没有的简介、年份、演职员，以及豆瓣 / IMDb / 番茄等评分。
+  ///
+  /// 首页已补过 [Video.scores] 时直接复用，不再打远程。
+  /// [kinds] 为空时取全部能拿到的评分。播放不依赖这次请求。
+  Future<Video> completeDetail(
+    Video video, {
+    Set<ScoreKind>? kinds,
+    SpiderCancelToken? cancel,
+  }) async {
+    cancel?.throwIfCancelled();
+    if (video.scores?.primary != null && kinds == null) {
+      return video;
+    }
+    final profile = await MediaScorebook.lookup(
+      title: video.vodName ?? '',
+      year: video.vodYear,
+      kinds: kinds,
+    );
+    cancel?.throwIfCancelled();
+    return video.mergeMedia(profile);
   }
 
   /// 从播放页提取真实可播地址（可选，如 iframe video.src / m3u8）

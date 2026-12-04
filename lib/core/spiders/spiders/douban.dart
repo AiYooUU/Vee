@@ -6,7 +6,7 @@ import 'package:vee/core/models/video.dart';
 import 'package:vee/core/spiders/spider.dart';
 import 'package:vee/core/utils/http.dart';
 
-class Douban implements ISpider {
+class Douban extends ISpider {
   // api key
   final String apiKey = '?apikey=${AppConfig.doubanApiKey}';
 

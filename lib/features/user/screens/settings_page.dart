@@ -12,6 +12,7 @@ import 'package:vee/core/enums/loading_type.dart';
 import 'package:vee/core/enums/video_decode_mode.dart';
 import 'package:vee/core/themes/app_tokens.dart';
 import 'package:vee/core/themes/brand.dart';
+import 'package:vee/core/utils/tv_form.dart';
 import 'package:vee/features/app/providers/app_state_provider.dart';
 import 'package:vee/features/user/providers/resource_line_tick.dart';
 import 'package:vee/features/user/providers/user_settings_provider.dart';
@@ -165,6 +166,51 @@ class SettingPage extends ConsumerWidget {
             AppSectionCard(
               child: Column(
                 children: _groupedTiles([
+                    ListTile(
+                      dense: true,
+                      visualDensity: const VisualDensity(vertical: -1),
+                      leading: _settingIcon(
+                        Icons.wallpaper_rounded,
+                        const Color(0xFF06B6D4),
+                      ),
+                      title: Text(
+                        '背景图片',
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                      subtitle: Text(
+                        userSettings.wallpaperUrl.isNotEmpty
+                            ? userSettings.wallpaperUrl
+                            : (appState.value?.catalogWallpaperUrl ?? '')
+                                    .trim()
+                                    .isNotEmpty
+                                ? '线路默认'
+                                : '未设置',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      trailing: Icon(
+                        Icons.edit,
+                        size: 18,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                      onTap: () async {
+                        final next = await showWallpaperUrlDialog(
+                          context,
+                          userSettings.wallpaperUrl,
+                        );
+                        if (next == null) return;
+                        ref
+                            .read(userSettingsProvider.notifier)
+                            .setWallpaperUrl(next);
+                      },
+                    ),
                     ListTile(
                       dense: true,
                       visualDensity: const VisualDensity(vertical: -1),
@@ -373,6 +419,31 @@ class SettingPage extends ConsumerWidget {
                         ),
                       ),
                       onTap: () => _pickBrandSeed(context, ref),
+                    ),
+                    ListTile(
+                      dense: true,
+                      visualDensity: const VisualDensity(vertical: -1),
+                      leading: _settingIcon(
+                        Icons.tv_rounded,
+                        const Color(0xFF0EA5E9),
+                      ),
+                      title: Text(
+                        '界面模式',
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                      subtitle: Text(
+                        '电视盒子、投影仪可切到电视界面',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      trailing: Text(
+                        TvForm.mode.label,
+                        style: Theme.of(context).textTheme.labelMedium,
+                      ),
+                      onTap: () => _pickUiMode(context),
                     ),
                 ]),
               ),
@@ -765,6 +836,24 @@ class SettingPage extends ConsumerWidget {
       ),
     );
   }
+}
+
+Future<void> _pickUiMode(BuildContext context) async {
+  final selected = await showSettingOptionDialog<UiMode>(
+    context: context,
+    title: '界面模式',
+    current: TvForm.mode,
+    options: const [
+      SettingOption(
+        value: UiMode.auto,
+        label: '自动',
+        subtitle: 'Android TV 自动用电视界面',
+      ),
+      SettingOption(value: UiMode.tv, label: '电视', subtitle: '遥控器操作，横屏全屏'),
+      SettingOption(value: UiMode.phone, label: '手机', subtitle: '触屏操作'),
+    ],
+  );
+  if (selected != null) await applyUiMode(selected);
 }
 
 Future<void> _pickBrandSeed(BuildContext context, WidgetRef ref) {
@@ -1307,6 +1396,65 @@ String _getSizeName(int size) {
     default:
       return "中";
   }
+}
+
+/// 全局背景图 URL 编辑；保存空串即关闭背景图。
+Future<String?> showWallpaperUrlDialog(BuildContext context, String current) {
+  final controller = TextEditingController(text: current);
+  return showDialog<String>(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        title: Text(
+          '背景图片',
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+        ),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: TextInputType.url,
+          decoration: InputDecoration(
+            hintText: 'https://example.com/bg.jpg',
+            hintStyle: Theme.of(context).textTheme.bodySmall,
+            border: InputBorder.none,
+            filled: true,
+            helperText: '填写网络图片地址；清空后回退线路默认或主题底色',
+            helperStyle: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(
+              '取消',
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.primary,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, ''),
+            child: const Text('清空'),
+          ),
+          MaterialButton(
+            color: Theme.of(context).colorScheme.primaryContainer,
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            child: Text(
+              '保存',
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onPrimaryContainer,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
 }
 
 /// 弹幕 API 地址编辑

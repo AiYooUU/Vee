@@ -13,9 +13,11 @@ _Site _$SiteFromJson(Map<String, dynamic> json) => _Site(
   url: json['url'] as String,
   spare: json['spare'] as String,
   isUsing: (json['isUsing'] as num).toInt(),
-  catnml: (json['catnml'] as List<dynamic>)
-      .map((e) => Category.fromJson(e as Map<String, dynamic>))
-      .toList(),
+  catnml:
+      (json['catnml'] as List<dynamic>?)
+          ?.map((e) => Category.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <Category>[],
   catPrivate:
       (_readCatPrivate(json, 'catPrivate') as List<dynamic>?)
           ?.map((e) => Category.fromJson(e as Map<String, dynamic>))

@@ -16,6 +16,7 @@ class AppStateNotifier extends _$AppStateNotifier {
   Future<AppState> build() async {
     final imageSize = DB().get<int>(CacheKeys.imgSize) ?? 3;
     var sites = Vee.cachedSites();
+    var catalogWallpaper = Vee.catalogWallpaperUrl();
 
     if (sites.isEmpty) {
       // 未添加线路时进入空状态，由根级门禁引导用户去「资源线路」。
@@ -26,14 +27,20 @@ class AppStateNotifier extends _$AppStateNotifier {
           imageSize: imageSize,
         );
       }
-      sites = await Vee.loadSelectedLineSites();
+      final catalog = await Vee.loadSelectedLineCatalog();
+      sites = catalog.sites;
+      catalogWallpaper = catalog.wallpaperUrl;
       if (sites.isEmpty) throw Exception('线路中没有可用站源');
 
       sites = [
         sites.first.copyWith(isHomeSite: true, enabled: true),
         ...sites.skip(1).map((s) => s.copyWith(enabled: true)),
       ];
-      await Vee.saveSites(CacheKeys.allSites, sites);
+      await Vee.saveSites(
+        CacheKeys.allSites,
+        sites,
+        wallpaperUrl: catalogWallpaper,
+      );
       await _bindCatalogLine(sites);
       unawaited(
         DB().save<int>(
@@ -49,6 +56,7 @@ class AppStateNotifier extends _$AppStateNotifier {
       siteList: _visibleSites(sites),
       snackBarMessage: '',
       imageSize: imageSize,
+      catalogWallpaperUrl: catalogWallpaper,
     );
   }
 
@@ -138,12 +146,18 @@ class AppStateNotifier extends _$AppStateNotifier {
     final currentState = state.asData?.value ?? await future;
 
     if (!Vee.hasSelectedLine) {
-      await Vee.saveSites(CacheKeys.allSites, const []);
-      state = AsyncValue.data(currentState.copyWith(siteList: const []));
+      await Vee.saveSites(CacheKeys.allSites, const [], wallpaperUrl: '');
+      state = AsyncValue.data(
+        currentState.copyWith(
+          siteList: const [],
+          catalogWallpaperUrl: '',
+        ),
+      );
       return;
     }
 
-    final sitesNew = await Vee.loadSelectedLineSites();
+    final catalog = await Vee.loadSelectedLineCatalog();
+    final sitesNew = catalog.sites;
     if (sitesNew.isEmpty) {
       throw Exception('线路中没有可用站源');
     }
@@ -186,7 +200,11 @@ class AppStateNotifier extends _$AppStateNotifier {
 
     merged = _ensureHomeSite(merged);
 
-    await Vee.saveSites(CacheKeys.allSites, merged);
+    await Vee.saveSites(
+      CacheKeys.allSites,
+      merged,
+      wallpaperUrl: catalog.wallpaperUrl,
+    );
     await _bindCatalogLine(merged);
     unawaited(
       DB().save<int>(
@@ -196,7 +214,10 @@ class AppStateNotifier extends _$AppStateNotifier {
     );
 
     state = AsyncValue.data(
-      currentState.copyWith(siteList: _visibleSites(merged)),
+      currentState.copyWith(
+        siteList: _visibleSites(merged),
+        catalogWallpaperUrl: catalog.wallpaperUrl,
+      ),
     );
   }
 

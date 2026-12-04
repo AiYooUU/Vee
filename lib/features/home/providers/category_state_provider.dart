@@ -1,5 +1,7 @@
 import 'package:vee/core/models/category.dart';
 import 'package:vee/core/models/site.dart';
+import 'package:vee/core/spiders/spiders/cms.dart';
+import 'package:vee/core/utils/spider_manager.dart';
 import 'package:vee/features/home/models/category_state.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -7,14 +9,20 @@ part 'category_state_provider.g.dart';
 
 @riverpod
 class CategoryStateNotifier extends _$CategoryStateNotifier {
+  int _loadEpoch = 0;
+
   @override
   CategoryState build() {
     return const CategoryState();
   }
 
-  /// 根据站点加载分类
-  /// [site] 站点
-  void loadCategoriesBySite(Site site) {
+  /// 根据站点加载分类。
+  ///
+  /// `catnml` / `catPrivate` 任一写了就用配置（两者都有则拼接）。
+  /// CMS 且两者都空时从 `?ac=list` 拉取（期间 [CategoryState.isLoading]）。
+  Future<void> loadCategoriesBySite(Site site) async {
+    final epoch = ++_loadEpoch;
+
     List<Category> categories = [];
 
     switch (site.key) {
@@ -28,25 +36,38 @@ class CategoryStateNotifier extends _$CategoryStateNotifier {
         categories.add(const Category(id: "rank_list_tv", name: "电视剧榜单"));
         break;
       default:
-        if (site.catnml.isNotEmpty) {
-          categories.addAll(site.catnml);
-        }
-        if (site.catPrivate.isNotEmpty) {
-          categories.addAll(site.catPrivate);
+        final configured = [...site.catnml, ...site.catPrivate];
+        if (configured.isNotEmpty) {
+          categories = configured;
+        } else if (site.isCms) {
+          state = CategoryState(
+            categories: const [],
+            currentSite: site,
+            isLoading: true,
+          );
+          try {
+            final spider = instance(site.spider, site);
+            if (spider is Cms) {
+              categories = await spider.fetchCategories();
+            }
+          } catch (_) {
+            categories = const [Category(id: '/', name: '首页')];
+          }
         }
         break;
     }
+
+    if (epoch != _loadEpoch) return;
+
     if (categories.isEmpty) {
       state = CategoryState(categories: const [], currentSite: site);
       return;
     }
 
-    final selectedCategory = categories.first;
-
     state = CategoryState(
       categories: categories,
       currentSite: site,
-      selected: selectedCategory,
+      selected: categories.first,
     );
   }
 

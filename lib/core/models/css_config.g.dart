@@ -127,6 +127,9 @@ _CssConfig _$CssConfigFromJson(Map<String, dynamic> json) => _CssConfig(
   searchApi: json['searchApi'] == null
       ? null
       : SearchApiConfig.fromJson(json['searchApi'] as Map<String, dynamic>),
+  meta: json['meta'] == null
+      ? null
+      : PageMetaConfig.fromJson(json['meta'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$CssConfigToJson(
@@ -173,6 +176,7 @@ Map<String, dynamic> _$CssConfigToJson(
   'searchLastPageLink': instance.searchLastPageLink,
   'searchMaxPages': instance.searchMaxPages,
   'searchApi': instance.searchApi,
+  'meta': instance.meta,
 };
 
 const _$SearchPaginationModeEnumMap = {
