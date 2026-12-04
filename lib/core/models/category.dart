@@ -46,6 +46,25 @@ abstract class Category with _$Category {
     }
     return null;
   }
+
+  /// 可点选拉片的叶子：有子项的一级只作分组标题（手机三角展开 / TV 展平条）。
+  static List<Category> browseLeaves(List<Category> roots) {
+    final out = <Category>[];
+    for (final root in roots) {
+      if (root.hasChildren) {
+        out.addAll(root.children);
+      } else {
+        out.add(root);
+      }
+    }
+    return out;
+  }
+
+  /// 默认选中：优先第一个叶子，避免落在「仅作标题」的一级分类上。
+  static Category? firstBrowsable(List<Category> roots) {
+    final leaves = browseLeaves(roots);
+    return leaves.isEmpty ? null : leaves.first;
+  }
 }
 
 List<Category> _readChildren(Object? raw) {

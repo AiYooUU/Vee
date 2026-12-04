@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:vee/core/models/category.dart';
 import 'package:vee/core/models/site.dart';
 import 'package:vee/core/models/video.dart';
 import 'package:vee/features/app/providers/app_state_provider.dart';
@@ -188,7 +189,8 @@ class _TvHomePageState extends ConsumerState<TvHomePage> {
   }
 
   Widget _categories(CategoryState categories) {
-    final list = categories.categories;
+    // 手机顶栏用三角展开子分类；TV 横条直接展平叶子，才能显示全。
+    final list = Category.browseLeaves(categories.categories);
     if (list.isEmpty) return const SizedBox.shrink();
     return ListView.separated(
       scrollDirection: Axis.horizontal,

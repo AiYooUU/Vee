@@ -67,7 +67,8 @@ class CategoryStateNotifier extends _$CategoryStateNotifier {
     state = CategoryState(
       categories: categories,
       currentSite: site,
-      selected: categories.first,
+      // 有子分类的一级只作展开标题；默认落到第一个可浏览叶子。
+      selected: Category.firstBrowsable(categories) ?? categories.first,
     );
   }
 
