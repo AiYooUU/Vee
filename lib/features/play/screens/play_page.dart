@@ -461,8 +461,9 @@ class _PlayPageState extends ConsumerState<PlayPage> {
   Widget _metaBlock() {
     final year = (video.vodYear ?? '').trim();
     final scores = video.scores?.scores ?? const <MediaScore>[];
-    var synopsis = tvPlainText(video.scores?.synopsis);
-    if (synopsis.isEmpty) synopsis = tvPlainText(video.vodContent);
+    // 站源简介优先；外部评分库（OMDB/TMDB）常带回英文 Plot，不能盖住中文站内简介
+    var synopsis = tvPlainText(video.vodContent);
+    if (synopsis.isEmpty) synopsis = tvPlainText(video.scores?.synopsis);
     final fg = _fg(context);
     final muted = _fgMuted(context);
 

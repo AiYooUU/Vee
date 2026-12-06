@@ -93,7 +93,7 @@ abstract final class MediaScorebook {
   static Future<MediaProfile> _fromTmdb(String title, String year) async {
     final y = year.isEmpty ? '' : '&year=$year';
     final body = await _get(
-      'https://api.themoviedb.org/3/search/movie?query=${Uri.encodeQueryComponent(title)}$y&api_key=${Uri.encodeQueryComponent(tmdbApiKey.trim())}',
+      'https://api.themoviedb.org/3/search/movie?query=${Uri.encodeQueryComponent(title)}$y&language=zh-CN&api_key=${Uri.encodeQueryComponent(tmdbApiKey.trim())}',
     );
     if (body == null) return MediaProfile.empty;
     try {
@@ -200,9 +200,9 @@ MediaProfile profileFromOmdb(Object? decoded, Set<ScoreKind> kinds) {
       }
     }
   }
+  // OMDB Plot 几乎总是英文，只补评分 / 年份 / 演职员，不写简介
   return MediaProfile(
     scores: scores,
-    synopsis: _text(decoded['Plot']),
     year: _yearOf(decoded['Year']?.toString()),
     actors: _text(decoded['Actors']),
     directors: _text(decoded['Director']),

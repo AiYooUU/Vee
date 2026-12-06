@@ -34,8 +34,9 @@ class TvHeroInfo extends ConsumerWidget {
       video.vodArea,
       video.vodRemarks,
     ]);
-    var synopsis = tvPlainText(video.scores?.synopsis);
-    if (synopsis.isEmpty) synopsis = tvPlainText(video.vodContent);
+    // 站源简介优先，避免 OMDB/TMDB 英文 Plot 盖住中文简介
+    var synopsis = tvPlainText(video.vodContent);
+    if (synopsis.isEmpty) synopsis = tvPlainText(video.scores?.synopsis);
     if (synopsis.isEmpty) synopsis = (artwork?.overview ?? '').trim();
     final scores = extraScores ?? video.scores?.scores ?? const <MediaScore>[];
     final logo = artwork?.logo;

@@ -228,6 +228,7 @@ class PlayNotifier extends _$PlayNotifier {
           }
           final playing = playerState == PlayerActivityState.playing;
           final clearError = playing && state.showRefresh;
+          if (playing) _ensureDurationSynced();
           state = state.copyWith(
             isPlaying: playing,
             isBuffering:
@@ -241,6 +242,8 @@ class PlayNotifier extends _$PlayNotifier {
       )
       ..add(
         c.positionStream.listen((position) {
+          // 切集把 state.duration 清零后，若新旧时长相同，durationStream 不会再发
+          _ensureDurationSynced();
           state = state.copyWith(position: position);
           final duration = state.duration;
           if (position <= Duration.zero || duration <= Duration.zero) return;
@@ -253,7 +256,13 @@ class PlayNotifier extends _$PlayNotifier {
           }
         }),
       )
-      ..add(c.durationStream.listen((d) => state = state.copyWith(duration: d)))
+      ..add(
+        c.durationStream.listen((d) {
+          if (d.inMilliseconds > 0) {
+            state = state.copyWith(duration: d);
+          }
+        }),
+      )
       ..add(
         c.bufferedPositionStream.listen(
           (b) => state = state.copyWith(buffered: b),
@@ -802,10 +811,15 @@ class PlayNotifier extends _$PlayNotifier {
       if (generation != _playGeneration || _controller == null) return;
 
       _cancelLoadTimeout();
+      // load 返回时时长可能已就绪；与 durationStream「仅变化才发」互补
+      final loadedDuration = c.duration;
       state = state.copyWith(
         showVideoLoading: false,
         errorMessage: '',
         showRefresh: false,
+        duration: loadedDuration.inMilliseconds > 0
+            ? loadedDuration
+            : state.duration,
       );
 
       if (VideoUrlResolver.isRemoteUrl(videoPlayUrl)) {
@@ -958,10 +972,20 @@ class PlayNotifier extends _$PlayNotifier {
     await playVideo(nextUrl);
   }
 
+  /// 切集会把 [PlayState.duration] 清零；controller 侧旧时长若未变，
+  /// durationStream 不会触发，手势门槛会一直卡住。用 controller 回填。
+  void _ensureDurationSynced() {
+    if (_isDisposed) return;
+    final d = _controller?.duration ?? Duration.zero;
+    if (d.inMilliseconds <= 0) return;
+    if (state.duration.inMilliseconds == d.inMilliseconds) return;
+    state = state.copyWith(duration: d);
+  }
+
   void startSeek(double startPosition) {
-    if (state.duration.inMilliseconds <= 0 ||
-        startPosition < 0 ||
-        startPosition > state.duration.inMilliseconds) {
+    _ensureDurationSynced();
+    final total = state.duration.inMilliseconds;
+    if (total <= 0 || startPosition < 0 || startPosition > total) {
       return;
     }
     state = state.copyWith(showSeekPreview: true, seekPos: startPosition);
@@ -978,8 +1002,10 @@ class PlayNotifier extends _$PlayNotifier {
   }
 
   void startFastForward() {
-    if (state.duration.inMilliseconds <= 0) return;
-    if (state.position >= state.duration) return;
+    _ensureDurationSynced();
+    final total = state.duration;
+    if (total.inMilliseconds <= 0) return;
+    if (state.position >= total) return;
 
     state = state.copyWith(isFastForwarding: true);
     final maxSpeed = _speedSteps.last; // 当前支持的最高倍速
@@ -998,6 +1024,7 @@ class PlayNotifier extends _$PlayNotifier {
   }
 
   double getCurrentVideoValue() {
+    _ensureDurationSynced();
     final total = state.duration.inMilliseconds.toDouble();
     var currentValue = state.seekPos > 0
         ? state.seekPos
