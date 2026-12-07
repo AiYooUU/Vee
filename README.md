@@ -1,6 +1,6 @@
 # Vee·映
 
-Vee·映 是一个基于 Flutter 的视频聚合播放器。应用本身**不内置任何资源线路或站源**，只提供站源解析（CMS 接口、网页 CSS 选择器 / WebView 爬虫）与播放能力；看什么内容完全由用户自行添加的线路决定。
+Vee·映 借鉴TVBOX理念，基于 Flutter 构建的跨端视频聚合播放器(TV/手机)。应用本身**不内置任何资源线路或站源**，只提供站源解析（CMS 接口、网页 CSS 选择器 / WebView 爬虫）与播放能力；看什么内容完全由用户自行添加的线路决定。功能不断完善中...
 
 ## 功能
 
@@ -14,6 +14,23 @@ Vee·映 是一个基于 Flutter 的视频聚合播放器。应用本身**不内
 - 站源管理：调整启用状态与主页站源，可手动或定期更新线路。
 - 私密分流：站源 JSON 标记 `private` 后，其观看历史与收藏自动进入私密页；可在设置中开启「私密列表保护」（进入前验证指纹或锁屏）。
 - 可选：自建后端（请求中转、云同步、远程去广告）、弹幕服务、更新检查与远程通知，全部通过构建配置开启。
+
+## 界面截图(部分)
+
+- 手机
+
+<img src="./assets/shot/mobile/home.jpg" alt="首页" width="200"/><img src="./assets/shot/mobile/play.jpg" alt="播放" width="200"/><img src="./assets/shot/mobile/favorite.jpg" alt="收藏" width="200"/><br>
+<img src="./assets/shot/mobile/history.jpg" alt="历史" width="200"/><img src="./assets/shot/mobile/search.jpg" alt="搜索" width="200"/><img src="./assets/shot/mobile/user.jpg" alt="用户" width="200"/>
+
+- TV
+
+![首页](./assets/shot/tv/home.png)
+
+![播放](./assets/shot/tv/detail.png)
+
+![搜索](./assets/shot/tv/search.png)
+
+![设置](./assets/shot/tv/setting.png)
 
 ## 环境要求
 
@@ -118,3 +135,6 @@ flutter test
 本项目基于 [GPL-3.0](LICENSE) 发布。
 
 MP4 转封装使用 [ffmpeg_kit_flutter_new_min](https://pub.dev/packages/ffmpeg_kit_flutter_new_min)（LGPL-3.0）随应用提供的 FFmpeg；发布应用时请同时遵守其许可证要求。
+
+## 待验证
+因为没有ios设备，ios暂时没有验证，无法提供。
