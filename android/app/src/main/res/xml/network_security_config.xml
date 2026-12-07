@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  播放源 / 服务端仍可能使用 HTTP，因此允许明文流量。
+  使用独立配置便于后续按域名收紧，而不是无差别开放。
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
