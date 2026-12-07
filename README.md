@@ -137,4 +137,4 @@ flutter test
 MP4 转封装使用 [ffmpeg_kit_flutter_new_min](https://pub.dev/packages/ffmpeg_kit_flutter_new_min)（LGPL-3.0）随应用提供的 FFmpeg；发布应用时请同时遵守其许可证要求。
 
 ## 待验证
-因为没有ios设备，ios暂时没有验证，无法提供。
+因为没有ios设备，ios无法验证，暂不提供。🤜感兴趣的朋友可以自己修改。
