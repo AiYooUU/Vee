@@ -33,7 +33,7 @@ final class UserSettingsProvider
   UserSettings create() => UserSettings();
 }
 
-String _$userSettingsHash() => r'9e46ddff4f9269639c5a3531deba209ba6d61a02';
+String _$userSettingsHash() => r'4aa5a5a92e1f2d11f83def06692ffb0871ac792f';
 
 abstract class _$UserSettings extends $AsyncNotifier<UserSettingsState> {
   FutureOr<UserSettingsState> build();

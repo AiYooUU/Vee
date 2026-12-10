@@ -15,6 +15,7 @@ import 'package:vee/shared/widgets/selection_bottom_bar.dart';
 import 'package:vee/shared/widgets/app_empty_state.dart';
 import 'package:vee/shared/widgets/app_poster_card.dart';
 import 'package:vee/shared/widgets/app_scaffold.dart';
+import 'package:vee/shared/widgets/masonry_grid.dart';
 import 'package:vee/shared/widgets/shape_loading.dart';
 
 /// 收藏页。[isPrivate] 为 true 时只展示私密站源的收藏，
@@ -179,8 +180,6 @@ class _FavoritePageState extends ConsumerState<FavoritePage> {
     }
 
     final scheme = Theme.of(context).colorScheme;
-    final width = MediaQuery.sizeOf(context).width;
-    final itemWidth = (width - AppTokens.spaceLg * 2 - AppTokens.spaceMd) / 2;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
@@ -189,104 +188,101 @@ class _FavoritePageState extends ConsumerState<FavoritePage> {
         AppTokens.spaceLg,
         AppTokens.spaceXl,
       ),
-      child: Wrap(
-        spacing: AppTokens.spaceMd,
-        runSpacing: AppTokens.spaceMd,
+      child: MasonryGrid(
+        mainAxisSpacing: AppTokens.spaceMd,
+        crossAxisSpacing: AppTokens.spaceMd,
         children: favorites.map((favorite) {
           final key = _favoriteKey(favorite);
           final isSelected = _selectedIds.contains(key);
 
-          return SizedBox(
-            width: itemWidth,
-            child: AppPosterCard(
-              onTap: () {
-                if (_isManaging) {
-                  _toggleSelection(key);
-                  return;
-                }
-                clickToPlay(context, ref, favorite);
-              },
-              onLongPress: () {
-                if (_isManaging) return;
-                showCustomMenu(
-                  context,
-                  favorite.site,
-                  favorite.video,
-                  isFavorited: true,
-                );
-              },
-              child: Stack(
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: AdaptiveAspectCover(
-                            cachePath: favorite.video.vodPicCache,
-                            imageUrl: favorite.video.vodPic,
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppTokens.spaceSm,
-                          AppTokens.spaceXs,
-                          AppTokens.spaceSm,
-                          AppTokens.spaceSm,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              favorite.video.vodName ?? '',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.labelMedium
-                                  ?.copyWith(
-                                    color: scheme.primary,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              favorite.site.displayName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.labelSmall
-                                  ?.copyWith(color: scheme.onSurfaceVariant),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (_isManaging)
-                    Positioned(
-                      top: 8,
-                      right: 8,
-                      child: CircleAvatar(
-                        radius: 12,
-                        backgroundColor: isSelected
-                            ? scheme.primary
-                            : scheme.surfaceContainerHighest.withValues(
-                                alpha: 0.92,
-                              ),
-                        child: Icon(
-                          isSelected
-                              ? Icons.check
-                              : Icons.radio_button_unchecked,
-                          size: 16,
-                          color: isSelected
-                              ? scheme.onPrimary
-                              : scheme.onSurfaceVariant,
+          return AppPosterCard(
+            onTap: () {
+              if (_isManaging) {
+                _toggleSelection(key);
+                return;
+              }
+              clickToPlay(context, ref, favorite);
+            },
+            onLongPress: () {
+              if (_isManaging) return;
+              showCustomMenu(
+                context,
+                favorite.site,
+                favorite.video,
+                isFavorited: true,
+              );
+            },
+            child: Stack(
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: AdaptiveAspectCover(
+                          cachePath: favorite.video.vodPicCache,
+                          imageUrl: favorite.video.vodPic,
                         ),
                       ),
                     ),
-                ],
-              ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppTokens.spaceSm,
+                        AppTokens.spaceXs,
+                        AppTokens.spaceSm,
+                        AppTokens.spaceSm,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            favorite.video.vodName ?? '',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.labelMedium
+                                ?.copyWith(
+                                  color: scheme.primary,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            favorite.site.displayName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.labelSmall
+                                ?.copyWith(color: scheme.onSurfaceVariant),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                if (_isManaging)
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: CircleAvatar(
+                      radius: 12,
+                      backgroundColor: isSelected
+                          ? scheme.primary
+                          : scheme.surfaceContainerHighest.withValues(
+                              alpha: 0.92,
+                            ),
+                      child: Icon(
+                        isSelected
+                            ? Icons.check
+                            : Icons.radio_button_unchecked,
+                        size: 16,
+                        color: isSelected
+                            ? scheme.onPrimary
+                            : scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+              ],
             ),
           );
         }).toList(),

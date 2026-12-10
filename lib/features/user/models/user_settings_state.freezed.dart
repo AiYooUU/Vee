@@ -14,7 +14,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$UserSettingsState {
 
- bool get useHistory; bool get useImageResult; bool get skipAd; bool get autoPlay; bool get picInPic; VideoDecodeMode get decodeMode;/// 资源线路 key：custom:id；未添加线路时为空
+ bool get useHistory; bool get useImageResult; bool get skipAd; bool get autoPlay; bool get picInPic;/// 首页封面瀑布流；关闭时按固定比例网格显示
+ bool get homeWaterfall; VideoDecodeMode get decodeMode;/// 资源线路 key：custom:id；未添加线路时为空
  String get resourceLine;/// 弹幕总开关
  bool get danmakuEnabled;/// 弹幕 API 根地址（含 token）。空则使用应用默认地址
  String get danmakuApiUrl;/// 弹幕显示区域：25 / 50 / 75 / 100
@@ -34,16 +35,16 @@ $UserSettingsStateCopyWith<UserSettingsState> get copyWith => _$UserSettingsStat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserSettingsState&&(identical(other.useHistory, useHistory) || other.useHistory == useHistory)&&(identical(other.useImageResult, useImageResult) || other.useImageResult == useImageResult)&&(identical(other.skipAd, skipAd) || other.skipAd == skipAd)&&(identical(other.autoPlay, autoPlay) || other.autoPlay == autoPlay)&&(identical(other.picInPic, picInPic) || other.picInPic == picInPic)&&(identical(other.decodeMode, decodeMode) || other.decodeMode == decodeMode)&&(identical(other.resourceLine, resourceLine) || other.resourceLine == resourceLine)&&(identical(other.danmakuEnabled, danmakuEnabled) || other.danmakuEnabled == danmakuEnabled)&&(identical(other.danmakuApiUrl, danmakuApiUrl) || other.danmakuApiUrl == danmakuApiUrl)&&(identical(other.danmakuArea, danmakuArea) || other.danmakuArea == danmakuArea)&&(identical(other.danmakuSpeed, danmakuSpeed) || other.danmakuSpeed == danmakuSpeed)&&(identical(other.danmakuFontSize, danmakuFontSize) || other.danmakuFontSize == danmakuFontSize)&&(identical(other.danmakuFontSizeMin, danmakuFontSizeMin) || other.danmakuFontSizeMin == danmakuFontSizeMin)&&(identical(other.protectPrivateLists, protectPrivateLists) || other.protectPrivateLists == protectPrivateLists)&&(identical(other.wallpaperUrl, wallpaperUrl) || other.wallpaperUrl == wallpaperUrl));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserSettingsState&&(identical(other.useHistory, useHistory) || other.useHistory == useHistory)&&(identical(other.useImageResult, useImageResult) || other.useImageResult == useImageResult)&&(identical(other.skipAd, skipAd) || other.skipAd == skipAd)&&(identical(other.autoPlay, autoPlay) || other.autoPlay == autoPlay)&&(identical(other.picInPic, picInPic) || other.picInPic == picInPic)&&(identical(other.homeWaterfall, homeWaterfall) || other.homeWaterfall == homeWaterfall)&&(identical(other.decodeMode, decodeMode) || other.decodeMode == decodeMode)&&(identical(other.resourceLine, resourceLine) || other.resourceLine == resourceLine)&&(identical(other.danmakuEnabled, danmakuEnabled) || other.danmakuEnabled == danmakuEnabled)&&(identical(other.danmakuApiUrl, danmakuApiUrl) || other.danmakuApiUrl == danmakuApiUrl)&&(identical(other.danmakuArea, danmakuArea) || other.danmakuArea == danmakuArea)&&(identical(other.danmakuSpeed, danmakuSpeed) || other.danmakuSpeed == danmakuSpeed)&&(identical(other.danmakuFontSize, danmakuFontSize) || other.danmakuFontSize == danmakuFontSize)&&(identical(other.danmakuFontSizeMin, danmakuFontSizeMin) || other.danmakuFontSizeMin == danmakuFontSizeMin)&&(identical(other.protectPrivateLists, protectPrivateLists) || other.protectPrivateLists == protectPrivateLists)&&(identical(other.wallpaperUrl, wallpaperUrl) || other.wallpaperUrl == wallpaperUrl));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,useHistory,useImageResult,skipAd,autoPlay,picInPic,decodeMode,resourceLine,danmakuEnabled,danmakuApiUrl,danmakuArea,danmakuSpeed,danmakuFontSize,danmakuFontSizeMin,protectPrivateLists,wallpaperUrl);
+int get hashCode => Object.hash(runtimeType,useHistory,useImageResult,skipAd,autoPlay,picInPic,homeWaterfall,decodeMode,resourceLine,danmakuEnabled,danmakuApiUrl,danmakuArea,danmakuSpeed,danmakuFontSize,danmakuFontSizeMin,protectPrivateLists,wallpaperUrl);
 
 @override
 String toString() {
-  return 'UserSettingsState(useHistory: $useHistory, useImageResult: $useImageResult, skipAd: $skipAd, autoPlay: $autoPlay, picInPic: $picInPic, decodeMode: $decodeMode, resourceLine: $resourceLine, danmakuEnabled: $danmakuEnabled, danmakuApiUrl: $danmakuApiUrl, danmakuArea: $danmakuArea, danmakuSpeed: $danmakuSpeed, danmakuFontSize: $danmakuFontSize, danmakuFontSizeMin: $danmakuFontSizeMin, protectPrivateLists: $protectPrivateLists, wallpaperUrl: $wallpaperUrl)';
+  return 'UserSettingsState(useHistory: $useHistory, useImageResult: $useImageResult, skipAd: $skipAd, autoPlay: $autoPlay, picInPic: $picInPic, homeWaterfall: $homeWaterfall, decodeMode: $decodeMode, resourceLine: $resourceLine, danmakuEnabled: $danmakuEnabled, danmakuApiUrl: $danmakuApiUrl, danmakuArea: $danmakuArea, danmakuSpeed: $danmakuSpeed, danmakuFontSize: $danmakuFontSize, danmakuFontSizeMin: $danmakuFontSizeMin, protectPrivateLists: $protectPrivateLists, wallpaperUrl: $wallpaperUrl)';
 }
 
 
@@ -54,7 +55,7 @@ abstract mixin class $UserSettingsStateCopyWith<$Res>  {
   factory $UserSettingsStateCopyWith(UserSettingsState value, $Res Function(UserSettingsState) _then) = _$UserSettingsStateCopyWithImpl;
 @useResult
 $Res call({
- bool useHistory, bool useImageResult, bool skipAd, bool autoPlay, bool picInPic, VideoDecodeMode decodeMode, String resourceLine, bool danmakuEnabled, String danmakuApiUrl, DanmakuArea danmakuArea, DanmakuSpeed danmakuSpeed, int danmakuFontSize, int danmakuFontSizeMin, bool protectPrivateLists, String wallpaperUrl
+ bool useHistory, bool useImageResult, bool skipAd, bool autoPlay, bool picInPic, bool homeWaterfall, VideoDecodeMode decodeMode, String resourceLine, bool danmakuEnabled, String danmakuApiUrl, DanmakuArea danmakuArea, DanmakuSpeed danmakuSpeed, int danmakuFontSize, int danmakuFontSizeMin, bool protectPrivateLists, String wallpaperUrl
 });
 
 
@@ -71,13 +72,14 @@ class _$UserSettingsStateCopyWithImpl<$Res>
 
 /// Create a copy of UserSettingsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? useHistory = null,Object? useImageResult = null,Object? skipAd = null,Object? autoPlay = null,Object? picInPic = null,Object? decodeMode = null,Object? resourceLine = null,Object? danmakuEnabled = null,Object? danmakuApiUrl = null,Object? danmakuArea = null,Object? danmakuSpeed = null,Object? danmakuFontSize = null,Object? danmakuFontSizeMin = null,Object? protectPrivateLists = null,Object? wallpaperUrl = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? useHistory = null,Object? useImageResult = null,Object? skipAd = null,Object? autoPlay = null,Object? picInPic = null,Object? homeWaterfall = null,Object? decodeMode = null,Object? resourceLine = null,Object? danmakuEnabled = null,Object? danmakuApiUrl = null,Object? danmakuArea = null,Object? danmakuSpeed = null,Object? danmakuFontSize = null,Object? danmakuFontSizeMin = null,Object? protectPrivateLists = null,Object? wallpaperUrl = null,}) {
   return _then(_self.copyWith(
 useHistory: null == useHistory ? _self.useHistory : useHistory // ignore: cast_nullable_to_non_nullable
 as bool,useImageResult: null == useImageResult ? _self.useImageResult : useImageResult // ignore: cast_nullable_to_non_nullable
 as bool,skipAd: null == skipAd ? _self.skipAd : skipAd // ignore: cast_nullable_to_non_nullable
 as bool,autoPlay: null == autoPlay ? _self.autoPlay : autoPlay // ignore: cast_nullable_to_non_nullable
 as bool,picInPic: null == picInPic ? _self.picInPic : picInPic // ignore: cast_nullable_to_non_nullable
+as bool,homeWaterfall: null == homeWaterfall ? _self.homeWaterfall : homeWaterfall // ignore: cast_nullable_to_non_nullable
 as bool,decodeMode: null == decodeMode ? _self.decodeMode : decodeMode // ignore: cast_nullable_to_non_nullable
 as VideoDecodeMode,resourceLine: null == resourceLine ? _self.resourceLine : resourceLine // ignore: cast_nullable_to_non_nullable
 as String,danmakuEnabled: null == danmakuEnabled ? _self.danmakuEnabled : danmakuEnabled // ignore: cast_nullable_to_non_nullable
@@ -173,10 +175,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool useHistory,  bool useImageResult,  bool skipAd,  bool autoPlay,  bool picInPic,  VideoDecodeMode decodeMode,  String resourceLine,  bool danmakuEnabled,  String danmakuApiUrl,  DanmakuArea danmakuArea,  DanmakuSpeed danmakuSpeed,  int danmakuFontSize,  int danmakuFontSizeMin,  bool protectPrivateLists,  String wallpaperUrl)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool useHistory,  bool useImageResult,  bool skipAd,  bool autoPlay,  bool picInPic,  bool homeWaterfall,  VideoDecodeMode decodeMode,  String resourceLine,  bool danmakuEnabled,  String danmakuApiUrl,  DanmakuArea danmakuArea,  DanmakuSpeed danmakuSpeed,  int danmakuFontSize,  int danmakuFontSizeMin,  bool protectPrivateLists,  String wallpaperUrl)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UserSettingsState() when $default != null:
-return $default(_that.useHistory,_that.useImageResult,_that.skipAd,_that.autoPlay,_that.picInPic,_that.decodeMode,_that.resourceLine,_that.danmakuEnabled,_that.danmakuApiUrl,_that.danmakuArea,_that.danmakuSpeed,_that.danmakuFontSize,_that.danmakuFontSizeMin,_that.protectPrivateLists,_that.wallpaperUrl);case _:
+return $default(_that.useHistory,_that.useImageResult,_that.skipAd,_that.autoPlay,_that.picInPic,_that.homeWaterfall,_that.decodeMode,_that.resourceLine,_that.danmakuEnabled,_that.danmakuApiUrl,_that.danmakuArea,_that.danmakuSpeed,_that.danmakuFontSize,_that.danmakuFontSizeMin,_that.protectPrivateLists,_that.wallpaperUrl);case _:
   return orElse();
 
 }
@@ -194,10 +196,10 @@ return $default(_that.useHistory,_that.useImageResult,_that.skipAd,_that.autoPla
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool useHistory,  bool useImageResult,  bool skipAd,  bool autoPlay,  bool picInPic,  VideoDecodeMode decodeMode,  String resourceLine,  bool danmakuEnabled,  String danmakuApiUrl,  DanmakuArea danmakuArea,  DanmakuSpeed danmakuSpeed,  int danmakuFontSize,  int danmakuFontSizeMin,  bool protectPrivateLists,  String wallpaperUrl)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool useHistory,  bool useImageResult,  bool skipAd,  bool autoPlay,  bool picInPic,  bool homeWaterfall,  VideoDecodeMode decodeMode,  String resourceLine,  bool danmakuEnabled,  String danmakuApiUrl,  DanmakuArea danmakuArea,  DanmakuSpeed danmakuSpeed,  int danmakuFontSize,  int danmakuFontSizeMin,  bool protectPrivateLists,  String wallpaperUrl)  $default,) {final _that = this;
 switch (_that) {
 case _UserSettingsState():
-return $default(_that.useHistory,_that.useImageResult,_that.skipAd,_that.autoPlay,_that.picInPic,_that.decodeMode,_that.resourceLine,_that.danmakuEnabled,_that.danmakuApiUrl,_that.danmakuArea,_that.danmakuSpeed,_that.danmakuFontSize,_that.danmakuFontSizeMin,_that.protectPrivateLists,_that.wallpaperUrl);case _:
+return $default(_that.useHistory,_that.useImageResult,_that.skipAd,_that.autoPlay,_that.picInPic,_that.homeWaterfall,_that.decodeMode,_that.resourceLine,_that.danmakuEnabled,_that.danmakuApiUrl,_that.danmakuArea,_that.danmakuSpeed,_that.danmakuFontSize,_that.danmakuFontSizeMin,_that.protectPrivateLists,_that.wallpaperUrl);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -214,10 +216,10 @@ return $default(_that.useHistory,_that.useImageResult,_that.skipAd,_that.autoPla
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool useHistory,  bool useImageResult,  bool skipAd,  bool autoPlay,  bool picInPic,  VideoDecodeMode decodeMode,  String resourceLine,  bool danmakuEnabled,  String danmakuApiUrl,  DanmakuArea danmakuArea,  DanmakuSpeed danmakuSpeed,  int danmakuFontSize,  int danmakuFontSizeMin,  bool protectPrivateLists,  String wallpaperUrl)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool useHistory,  bool useImageResult,  bool skipAd,  bool autoPlay,  bool picInPic,  bool homeWaterfall,  VideoDecodeMode decodeMode,  String resourceLine,  bool danmakuEnabled,  String danmakuApiUrl,  DanmakuArea danmakuArea,  DanmakuSpeed danmakuSpeed,  int danmakuFontSize,  int danmakuFontSizeMin,  bool protectPrivateLists,  String wallpaperUrl)?  $default,) {final _that = this;
 switch (_that) {
 case _UserSettingsState() when $default != null:
-return $default(_that.useHistory,_that.useImageResult,_that.skipAd,_that.autoPlay,_that.picInPic,_that.decodeMode,_that.resourceLine,_that.danmakuEnabled,_that.danmakuApiUrl,_that.danmakuArea,_that.danmakuSpeed,_that.danmakuFontSize,_that.danmakuFontSizeMin,_that.protectPrivateLists,_that.wallpaperUrl);case _:
+return $default(_that.useHistory,_that.useImageResult,_that.skipAd,_that.autoPlay,_that.picInPic,_that.homeWaterfall,_that.decodeMode,_that.resourceLine,_that.danmakuEnabled,_that.danmakuApiUrl,_that.danmakuArea,_that.danmakuSpeed,_that.danmakuFontSize,_that.danmakuFontSizeMin,_that.protectPrivateLists,_that.wallpaperUrl);case _:
   return null;
 
 }
@@ -229,7 +231,7 @@ return $default(_that.useHistory,_that.useImageResult,_that.skipAd,_that.autoPla
 
 
 class _UserSettingsState implements UserSettingsState {
-  const _UserSettingsState({this.useHistory = true, this.useImageResult = false, this.skipAd = true, this.autoPlay = true, this.picInPic = true, this.decodeMode = VideoDecodeMode.auto, this.resourceLine = '', this.danmakuEnabled = false, this.danmakuApiUrl = '', this.danmakuArea = DanmakuArea.p50, this.danmakuSpeed = DanmakuSpeed.standard, this.danmakuFontSize = 14, this.danmakuFontSizeMin = 10, this.protectPrivateLists = false, this.wallpaperUrl = ''});
+  const _UserSettingsState({this.useHistory = true, this.useImageResult = false, this.skipAd = true, this.autoPlay = true, this.picInPic = true, this.homeWaterfall = false, this.decodeMode = VideoDecodeMode.auto, this.resourceLine = '', this.danmakuEnabled = false, this.danmakuApiUrl = '', this.danmakuArea = DanmakuArea.p50, this.danmakuSpeed = DanmakuSpeed.standard, this.danmakuFontSize = 14, this.danmakuFontSizeMin = 10, this.protectPrivateLists = false, this.wallpaperUrl = ''});
   
 
 @override@JsonKey() final  bool useHistory;
@@ -237,6 +239,8 @@ class _UserSettingsState implements UserSettingsState {
 @override@JsonKey() final  bool skipAd;
 @override@JsonKey() final  bool autoPlay;
 @override@JsonKey() final  bool picInPic;
+/// 首页封面瀑布流；关闭时按固定比例网格显示
+@override@JsonKey() final  bool homeWaterfall;
 @override@JsonKey() final  VideoDecodeMode decodeMode;
 /// 资源线路 key：custom:id；未添加线路时为空
 @override@JsonKey() final  String resourceLine;
@@ -267,16 +271,16 @@ _$UserSettingsStateCopyWith<_UserSettingsState> get copyWith => __$UserSettingsS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserSettingsState&&(identical(other.useHistory, useHistory) || other.useHistory == useHistory)&&(identical(other.useImageResult, useImageResult) || other.useImageResult == useImageResult)&&(identical(other.skipAd, skipAd) || other.skipAd == skipAd)&&(identical(other.autoPlay, autoPlay) || other.autoPlay == autoPlay)&&(identical(other.picInPic, picInPic) || other.picInPic == picInPic)&&(identical(other.decodeMode, decodeMode) || other.decodeMode == decodeMode)&&(identical(other.resourceLine, resourceLine) || other.resourceLine == resourceLine)&&(identical(other.danmakuEnabled, danmakuEnabled) || other.danmakuEnabled == danmakuEnabled)&&(identical(other.danmakuApiUrl, danmakuApiUrl) || other.danmakuApiUrl == danmakuApiUrl)&&(identical(other.danmakuArea, danmakuArea) || other.danmakuArea == danmakuArea)&&(identical(other.danmakuSpeed, danmakuSpeed) || other.danmakuSpeed == danmakuSpeed)&&(identical(other.danmakuFontSize, danmakuFontSize) || other.danmakuFontSize == danmakuFontSize)&&(identical(other.danmakuFontSizeMin, danmakuFontSizeMin) || other.danmakuFontSizeMin == danmakuFontSizeMin)&&(identical(other.protectPrivateLists, protectPrivateLists) || other.protectPrivateLists == protectPrivateLists)&&(identical(other.wallpaperUrl, wallpaperUrl) || other.wallpaperUrl == wallpaperUrl));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserSettingsState&&(identical(other.useHistory, useHistory) || other.useHistory == useHistory)&&(identical(other.useImageResult, useImageResult) || other.useImageResult == useImageResult)&&(identical(other.skipAd, skipAd) || other.skipAd == skipAd)&&(identical(other.autoPlay, autoPlay) || other.autoPlay == autoPlay)&&(identical(other.picInPic, picInPic) || other.picInPic == picInPic)&&(identical(other.homeWaterfall, homeWaterfall) || other.homeWaterfall == homeWaterfall)&&(identical(other.decodeMode, decodeMode) || other.decodeMode == decodeMode)&&(identical(other.resourceLine, resourceLine) || other.resourceLine == resourceLine)&&(identical(other.danmakuEnabled, danmakuEnabled) || other.danmakuEnabled == danmakuEnabled)&&(identical(other.danmakuApiUrl, danmakuApiUrl) || other.danmakuApiUrl == danmakuApiUrl)&&(identical(other.danmakuArea, danmakuArea) || other.danmakuArea == danmakuArea)&&(identical(other.danmakuSpeed, danmakuSpeed) || other.danmakuSpeed == danmakuSpeed)&&(identical(other.danmakuFontSize, danmakuFontSize) || other.danmakuFontSize == danmakuFontSize)&&(identical(other.danmakuFontSizeMin, danmakuFontSizeMin) || other.danmakuFontSizeMin == danmakuFontSizeMin)&&(identical(other.protectPrivateLists, protectPrivateLists) || other.protectPrivateLists == protectPrivateLists)&&(identical(other.wallpaperUrl, wallpaperUrl) || other.wallpaperUrl == wallpaperUrl));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,useHistory,useImageResult,skipAd,autoPlay,picInPic,decodeMode,resourceLine,danmakuEnabled,danmakuApiUrl,danmakuArea,danmakuSpeed,danmakuFontSize,danmakuFontSizeMin,protectPrivateLists,wallpaperUrl);
+int get hashCode => Object.hash(runtimeType,useHistory,useImageResult,skipAd,autoPlay,picInPic,homeWaterfall,decodeMode,resourceLine,danmakuEnabled,danmakuApiUrl,danmakuArea,danmakuSpeed,danmakuFontSize,danmakuFontSizeMin,protectPrivateLists,wallpaperUrl);
 
 @override
 String toString() {
-  return 'UserSettingsState(useHistory: $useHistory, useImageResult: $useImageResult, skipAd: $skipAd, autoPlay: $autoPlay, picInPic: $picInPic, decodeMode: $decodeMode, resourceLine: $resourceLine, danmakuEnabled: $danmakuEnabled, danmakuApiUrl: $danmakuApiUrl, danmakuArea: $danmakuArea, danmakuSpeed: $danmakuSpeed, danmakuFontSize: $danmakuFontSize, danmakuFontSizeMin: $danmakuFontSizeMin, protectPrivateLists: $protectPrivateLists, wallpaperUrl: $wallpaperUrl)';
+  return 'UserSettingsState(useHistory: $useHistory, useImageResult: $useImageResult, skipAd: $skipAd, autoPlay: $autoPlay, picInPic: $picInPic, homeWaterfall: $homeWaterfall, decodeMode: $decodeMode, resourceLine: $resourceLine, danmakuEnabled: $danmakuEnabled, danmakuApiUrl: $danmakuApiUrl, danmakuArea: $danmakuArea, danmakuSpeed: $danmakuSpeed, danmakuFontSize: $danmakuFontSize, danmakuFontSizeMin: $danmakuFontSizeMin, protectPrivateLists: $protectPrivateLists, wallpaperUrl: $wallpaperUrl)';
 }
 
 
@@ -287,7 +291,7 @@ abstract mixin class _$UserSettingsStateCopyWith<$Res> implements $UserSettingsS
   factory _$UserSettingsStateCopyWith(_UserSettingsState value, $Res Function(_UserSettingsState) _then) = __$UserSettingsStateCopyWithImpl;
 @override @useResult
 $Res call({
- bool useHistory, bool useImageResult, bool skipAd, bool autoPlay, bool picInPic, VideoDecodeMode decodeMode, String resourceLine, bool danmakuEnabled, String danmakuApiUrl, DanmakuArea danmakuArea, DanmakuSpeed danmakuSpeed, int danmakuFontSize, int danmakuFontSizeMin, bool protectPrivateLists, String wallpaperUrl
+ bool useHistory, bool useImageResult, bool skipAd, bool autoPlay, bool picInPic, bool homeWaterfall, VideoDecodeMode decodeMode, String resourceLine, bool danmakuEnabled, String danmakuApiUrl, DanmakuArea danmakuArea, DanmakuSpeed danmakuSpeed, int danmakuFontSize, int danmakuFontSizeMin, bool protectPrivateLists, String wallpaperUrl
 });
 
 
@@ -304,13 +308,14 @@ class __$UserSettingsStateCopyWithImpl<$Res>
 
 /// Create a copy of UserSettingsState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? useHistory = null,Object? useImageResult = null,Object? skipAd = null,Object? autoPlay = null,Object? picInPic = null,Object? decodeMode = null,Object? resourceLine = null,Object? danmakuEnabled = null,Object? danmakuApiUrl = null,Object? danmakuArea = null,Object? danmakuSpeed = null,Object? danmakuFontSize = null,Object? danmakuFontSizeMin = null,Object? protectPrivateLists = null,Object? wallpaperUrl = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? useHistory = null,Object? useImageResult = null,Object? skipAd = null,Object? autoPlay = null,Object? picInPic = null,Object? homeWaterfall = null,Object? decodeMode = null,Object? resourceLine = null,Object? danmakuEnabled = null,Object? danmakuApiUrl = null,Object? danmakuArea = null,Object? danmakuSpeed = null,Object? danmakuFontSize = null,Object? danmakuFontSizeMin = null,Object? protectPrivateLists = null,Object? wallpaperUrl = null,}) {
   return _then(_UserSettingsState(
 useHistory: null == useHistory ? _self.useHistory : useHistory // ignore: cast_nullable_to_non_nullable
 as bool,useImageResult: null == useImageResult ? _self.useImageResult : useImageResult // ignore: cast_nullable_to_non_nullable
 as bool,skipAd: null == skipAd ? _self.skipAd : skipAd // ignore: cast_nullable_to_non_nullable
 as bool,autoPlay: null == autoPlay ? _self.autoPlay : autoPlay // ignore: cast_nullable_to_non_nullable
 as bool,picInPic: null == picInPic ? _self.picInPic : picInPic // ignore: cast_nullable_to_non_nullable
+as bool,homeWaterfall: null == homeWaterfall ? _self.homeWaterfall : homeWaterfall // ignore: cast_nullable_to_non_nullable
 as bool,decodeMode: null == decodeMode ? _self.decodeMode : decodeMode // ignore: cast_nullable_to_non_nullable
 as VideoDecodeMode,resourceLine: null == resourceLine ? _self.resourceLine : resourceLine // ignore: cast_nullable_to_non_nullable
 as String,danmakuEnabled: null == danmakuEnabled ? _self.danmakuEnabled : danmakuEnabled // ignore: cast_nullable_to_non_nullable

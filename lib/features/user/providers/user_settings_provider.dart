@@ -29,6 +29,7 @@ class UserSettings extends _$UserSettings {
       final skipAd = DB().get<bool>(CacheKeys.skipAd) ?? true;
       final autoPlay = DB().get<bool>(CacheKeys.autoPlay) ?? true;
       final picInPic = DB().get<bool>(CacheKeys.picInPic) ?? true;
+      final homeWaterfall = DB().get<bool>(CacheKeys.homeWaterfall) ?? false;
       final decodeMode = VideoDecodeMode.fromStorage(
         DB().get<String>(CacheKeys.videoDecodeMode),
       );
@@ -62,6 +63,7 @@ class UserSettings extends _$UserSettings {
         skipAd: skipAd,
         autoPlay: autoPlay,
         picInPic: picInPic,
+        homeWaterfall: homeWaterfall,
         decodeMode: decodeMode,
         resourceLine: resourceLine,
         danmakuEnabled: danmakuEnabled,
@@ -115,6 +117,11 @@ class UserSettings extends _$UserSettings {
     final newValue = !(state.value?.picInPic ?? true);
     state = AsyncValue.data(state.value!.copyWith(picInPic: newValue));
     DB().save<bool>(CacheKeys.picInPic, newValue);
+  }
+
+  void setHomeWaterfall(bool enabled) {
+    state = AsyncValue.data(state.value!.copyWith(homeWaterfall: enabled));
+    DB().save<bool>(CacheKeys.homeWaterfall, enabled);
   }
 
   void setDecodeMode(VideoDecodeMode mode) {

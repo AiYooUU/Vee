@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vee/core/config/app_config.dart';
 import 'package:vee/core/constants/cache_keys.dart';
@@ -75,6 +76,17 @@ class MyApp extends ConsumerWidget {
       darkTheme: VeeTheme.darkTheme(seed: brandSeed),
       themeMode: themeModeAsync.value ?? ThemeMode.system,
       debugShowCheckedModeBanner: false,
+      locale: const Locale('zh', 'CN'),
+      supportedLocales: const [
+        Locale('zh', 'CN'),
+        Locale('zh', 'TW'),
+        Locale('en', 'US'),
+      ],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       initialRoute: AppRoute.app,
       routes: AppRoute.routes,
     );

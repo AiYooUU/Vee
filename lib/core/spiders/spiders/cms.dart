@@ -127,7 +127,7 @@ class Cms extends ISpider {
     SearchSlice? slice;
     Object? error;
     try {
-      slice = await _cmsSearchSlice(primary, path, page);
+      slice = await _cmsSearchSlice(primary, path, page, content);
     } catch (e) {
       error = e;
     }
@@ -136,13 +136,24 @@ class Cms extends ISpider {
       if (error != null) throw error;
       return SearchSlice.empty;
     }
-    return _cmsSearchSlice(spare, path, page);
+    return _cmsSearchSlice(spare, path, page, content);
+  }
+
+  /// 部分 CMS 的 `wd` 会匹配简介/演员；搜索列表只保留片名含关键字的条目。
+  static List<Video> filterSearchByName(List<Video> videos, String keyword) {
+    final needle = keyword.trim().toLowerCase();
+    if (needle.isEmpty) return videos;
+    return [
+      for (final v in videos)
+        if ((v.vodName ?? '').toLowerCase().contains(needle)) v,
+    ];
   }
 
   Future<SearchSlice> _cmsSearchSlice(
     String base,
     String path,
     int page,
+    String keyword,
   ) async {
     final data = await _cmsGet(base, path);
     if (data == null) throw StateError('CMS search request failed');
@@ -151,8 +162,10 @@ class Cms extends ISpider {
       throw StateError(videos.msg ?? 'CMS search returned an error');
     }
     final pages = videos.pagecount ?? 1;
+    final filtered = filterSearchByName(videos.list, keyword);
     return SearchSlice(
-      videos: videos.list,
+      videos: filtered,
+      // 用服务端本页是否有数据判断翻页，避免片名过滤后空页截断后续命中
       hasMore: videos.list.isNotEmpty && page < pages,
     );
   }

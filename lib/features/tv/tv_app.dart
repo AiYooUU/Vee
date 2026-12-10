@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vee/core/themes/theme.dart';
 import 'package:vee/core/utils/tv_form.dart';
@@ -56,6 +57,17 @@ class _TvAppState extends ConsumerState<TvApp> {
       darkTheme: theme,
       themeMode: ThemeMode.dark,
       debugShowCheckedModeBanner: false,
+      locale: const Locale('zh', 'CN'),
+      supportedLocales: const [
+        Locale('zh', 'CN'),
+        Locale('zh', 'TW'),
+        Locale('en', 'US'),
+      ],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       builder: (context, child) {
         final media = MediaQuery.of(context);
         final scale = TvMetrics.scaleOf(media.size);

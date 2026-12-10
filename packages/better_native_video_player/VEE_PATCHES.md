@@ -22,6 +22,11 @@ overlay is hidden, and must follow the player into the Dart fullscreen route.
    - With a gesture layer, taps on the empty overlay area go to that layer.
    - The inline overlay is not built while Dart fullscreen is open (no control
      bar flash under the route during rotation).
+   - While Dart fullscreen is open, the inline Android surface drops its
+     eager gesture claim (transparent hit test) without disposing the view.
+     Disposing it detaches the shared ExoPlayer and the fullscreen page goes
+     black; leaving the eager claim lets a mid-fullscreen reload sit above
+     the fullscreen route and swallow Flutter gestures.
    - Overlay auto-hide is 6 s instead of 3 s.
    - The fullscreen host shows the controls once its platform view is live.
 

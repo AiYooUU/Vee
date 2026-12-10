@@ -17,6 +17,9 @@ class CacheKeys {
   /// 图片大小
   static const String imgSize = 'imgSize';
 
+  /// 首页封面是否瀑布流（默认固定网格）
+  static const String homeWaterfall = 'homeWaterfall';
+
   /// 使用历史
   static const String useHistory = 'useHistory';
 

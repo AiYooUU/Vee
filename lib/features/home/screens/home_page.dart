@@ -19,12 +19,14 @@ import 'package:vee/features/home/providers/video_state_provider.dart';
 import 'package:vee/features/home/screens/widgets/category_ui.dart';
 import 'package:vee/features/home/screens/widgets/site_drawer.dart';
 import 'package:vee/features/home/screens/widgets/video_ui.dart';
+import 'package:vee/features/user/providers/user_settings_provider.dart';
 import 'package:vee/route.dart';
 import 'package:vee/shared/ui/v_glass.dart';
 import 'package:vee/shared/ui/v_glass_bar.dart';
 import 'package:vee/shared/ui/v_toast.dart';
 import 'package:vee/shared/widgets/app_empty_state.dart';
 import 'package:vee/shared/widgets/app_scaffold.dart';
+import 'package:vee/shared/widgets/masonry_grid.dart';
 import 'package:vee/shared/widgets/notice_alert.dart';
 import 'package:vee/shared/widgets/shape_loading.dart';
 import 'package:vee/shared/widgets/update.dart';
@@ -252,6 +254,8 @@ class _HomePageState extends ConsumerState<HomePage> {
     final appState = ref.watch(appStateProvider);
     final categoryState = ref.watch(categoryStateProvider);
     final videoState = ref.watch(videoStateProvider);
+    final homeWaterfall =
+        ref.watch(userSettingsProvider).value?.homeWaterfall ?? false;
 
     final searchableList =
         appState.value?.siteList.where((e) => e.searchable).toList() ?? [];
@@ -411,6 +415,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                             context,
                             videoState.isLoading,
                             wideCover,
+                            homeWaterfall && !wideCover,
                             wideCover
                                 ? 1
                                 : appState.value?.imageSize ?? 3,
@@ -437,6 +442,7 @@ Widget _videoItemUI(
   BuildContext context,
   bool isLoading,
   bool wideCover,
+  bool waterfall,
   int crossAxisCount,
   double aspectRatio,
   Site? site,
@@ -502,6 +508,68 @@ Widget _videoItemUI(
           onLongPress: (site, video) => showCustomMenu(context, site, video),
         );
       },
+    );
+  }
+
+  // 瀑布流：列数跟随「封面大小」，高度按真实比例错落
+  if (waterfall) {
+    return NotificationListener<ScrollNotification>(
+      onNotification: (notification) {
+        if (!canLoadMore || isLoading) return false;
+        final metrics = notification.metrics;
+        if (metrics.pixels >= metrics.maxScrollExtent - 480) {
+          loadMoreData();
+        }
+        return false;
+      },
+      child: CustomScrollView(
+        controller: scrollController,
+        slivers: [
+          SliverPadding(
+            padding: listPadding,
+            sliver: SliverToBoxAdapter(
+              child: isLoading
+                  ? MasonryGrid(
+                      crossAxisCount: crossAxisCount,
+                      mainAxisSpacing: AppTokens.spaceSm,
+                      crossAxisSpacing: AppTokens.spaceSm,
+                      children: List.generate(crossAxisCount * 3, (index) {
+                        const ratios = [0.69, 0.85, 0.58, 0.75];
+                        return AspectRatio(
+                          aspectRatio: ratios[index % ratios.length],
+                          child: ClipRRect(
+                            borderRadius: AppTokens.borderCard,
+                            child: Shimmer(
+                              child: Container(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.surfaceDim,
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                    )
+                  : MasonryGrid(
+                      crossAxisCount: crossAxisCount,
+                      mainAxisSpacing: AppTokens.spaceSm,
+                      crossAxisSpacing: AppTokens.spaceSm,
+                      children: [
+                        for (final video in videos)
+                          VideoUI(
+                            video: video,
+                            site: site!,
+                            sites: searchableList,
+                            waterfall: true,
+                            onLongPress: (site, video) =>
+                                showCustomMenu(context, site, video),
+                          ),
+                      ],
+                    ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

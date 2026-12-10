@@ -821,6 +821,10 @@ class PlayNotifier extends _$PlayNotifier {
             ? loadedDuration
             : state.duration,
       );
+      // 全屏切集后原生控制栏偶发重新露出并抢触摸，再压一次
+      if (c.isFullScreen || state.isFullScreen) {
+        unawaited(c.setShowNativeControls(false));
+      }
 
       if (VideoUrlResolver.isRemoteUrl(videoPlayUrl)) {
         unawaited(

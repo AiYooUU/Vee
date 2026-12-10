@@ -16,12 +16,16 @@ class VideoUI extends StatelessWidget {
   final Site site;
   final List<Site> sites;
   final void Function(Site site, Video video)? onLongPress;
+
+  /// 瀑布流：按真实封面比例显示；固定网格仍填满单元格。
+  final bool waterfall;
   const VideoUI({
     super.key,
     required this.video,
     required this.site,
     required this.sites,
     this.onLongPress,
+    this.waterfall = false,
   });
 
   @override
@@ -51,9 +55,11 @@ class VideoUI extends StatelessWidget {
       onLongPress?.call(site, video);
     }
 
-    if (wideCover) {
+    if (wideCover || waterfall) {
       final year = video.vodYear ?? '';
-      final topRight = video.displayScore ?? site.displayName;
+      final topRight = video.displayScore ??
+          (wideCover ? site.displayName : null);
+      final fadeAlpha = wideCover ? 0.72 : 0.82;
 
       return AppPosterCard(
         onTap: onTap,
@@ -61,6 +67,7 @@ class VideoUI extends StatelessWidget {
         child: AdaptiveAspectCover(
           cachePath: video.vodPicCache,
           imageUrl: video.vodPic,
+          httpHeaders: isDouban ? Const.doubanHeader : null,
           overlay: Stack(
             fit: StackFit.expand,
             children: [
@@ -75,16 +82,17 @@ class VideoUI extends StatelessWidget {
                     scheme.onPrimaryContainer,
                   ),
                 ),
-              Positioned(
-                top: AppTokens.spaceXs,
-                right: AppTokens.spaceXs,
-                child: _badge(
-                  context,
-                  topRight,
-                  scheme.primaryContainer.withValues(alpha: 0.82),
-                  scheme.onPrimaryContainer,
+              if (topRight != null && topRight.isNotEmpty)
+                Positioned(
+                  top: AppTokens.spaceXs,
+                  right: AppTokens.spaceXs,
+                  child: _badge(
+                    context,
+                    topRight,
+                    scheme.primaryContainer.withValues(alpha: 0.82),
+                    scheme.onPrimaryContainer,
+                  ),
                 ),
-              ),
               Positioned(
                 bottom: 0,
                 left: 0,
@@ -102,7 +110,7 @@ class VideoUI extends StatelessWidget {
                       end: Alignment.bottomCenter,
                       colors: [
                         Colors.transparent,
-                        Colors.black.withValues(alpha: 0.72),
+                        Colors.black.withValues(alpha: fadeAlpha),
                       ],
                     ),
                   ),

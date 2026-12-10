@@ -13,6 +13,9 @@ abstract class UserSettingsState with _$UserSettingsState {
     @Default(true) bool skipAd,
     @Default(true) bool autoPlay,
     @Default(true) bool picInPic,
+
+    /// 首页封面瀑布流；关闭时按固定比例网格显示
+    @Default(false) bool homeWaterfall,
     @Default(VideoDecodeMode.auto) VideoDecodeMode decodeMode,
     /// 资源线路 key：custom:id；未添加线路时为空
     @Default('') String resourceLine,

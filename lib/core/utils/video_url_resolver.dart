@@ -250,6 +250,11 @@ class VideoUrlResolver {
         lower.contains('.mkv');
   }
 
+  static bool _looksLikeHttpPage(String url) {
+    final value = url.trim().toLowerCase();
+    return value.startsWith('http://') || value.startsWith('https://');
+  }
+
   /// 返回可播放地址
   static String _toPlayableUri(String path) {
     if (path.startsWith('file://') || path.startsWith('http')) {
@@ -330,7 +335,11 @@ class VideoUrlResolver {
         case 'rule4':
           // 本地走 Spider.extractPlayUrlFromDetailPage；网络走服务端 extract
           result = await _formatViaExtract(site, vodPlayUrl, cancel: cancel);
-          if (result.isEmpty && SitePortal.of(site) != null) {
+          // 自定义 token（如 lxyy://）不是站点域名，失败时扫发布页也换不出新地址，
+          // 还会误弹「当前地址不可用」。只对 http(s) 详情页做门户刷新。
+          if (result.isEmpty &&
+              SitePortal.of(site) != null &&
+              _looksLikeHttpPage(vodPlayUrl)) {
             cancel?.throwIfCancelled();
             final refreshed = await SiteDomainResolver.refresh(site);
             if (refreshed != null && refreshed.isNotEmpty) {

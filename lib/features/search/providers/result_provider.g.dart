@@ -41,7 +41,7 @@ final class ResultNotifierProvider
   }
 }
 
-String _$resultNotifierHash() => r'9d5c3253b1895cbb983c72e795272ff48b244f77';
+String _$resultNotifierHash() => r'0cd8ee303cd44341c34bca20c7120c0b38cce8c3';
 
 abstract class _$ResultNotifier extends $Notifier<ResultState> {
   ResultState build();

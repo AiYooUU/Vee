@@ -274,6 +274,50 @@ class SettingPage extends ConsumerWidget {
                       dense: true,
                       visualDensity: const VisualDensity(vertical: -1),
                       leading: _settingIcon(
+                        Icons.view_agenda_rounded,
+                        const Color(0xFF14B8A6),
+                      ),
+                      title: Text(
+                        '封面布局',
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                      trailing: Text(
+                        userSettings.homeWaterfall ? '瀑布流' : '固定',
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      onTap: () async {
+                        final selected = await showSettingOptionDialog<bool>(
+                          context: context,
+                          title: '封面布局',
+                          current: userSettings.homeWaterfall,
+                          options: const [
+                            SettingOption(
+                              value: false,
+                              label: '固定',
+                              subtitle: '统一封面比例，整齐网格',
+                            ),
+                            SettingOption(
+                              value: true,
+                              label: '瀑布流',
+                              subtitle: '按真实比例错落排列，跟随列数',
+                            ),
+                          ],
+                        );
+                        if (selected != null) {
+                          ref
+                              .read(userSettingsProvider.notifier)
+                              .setHomeWaterfall(selected);
+                        }
+                      },
+                    ),
+                    ListTile(
+                      dense: true,
+                      visualDensity: const VisualDensity(vertical: -1),
+                      leading: _settingIcon(
                         Icons.history,
                         const Color(0xFF8B5CF6),
                       ),
@@ -292,7 +336,7 @@ class SettingPage extends ConsumerWidget {
                             .read(userSettingsProvider.notifier)
                             .toggleHistory(),
                       ),
-                    ), // 观看记录                    
+                    ), // 观看记录
                     ListTile(
                       dense: true,
                       visualDensity: const VisualDensity(vertical: -1),

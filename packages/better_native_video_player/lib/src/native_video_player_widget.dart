@@ -978,14 +978,17 @@ class _NativeVideoPlayerState extends State<NativeVideoPlayer>
 
     if (defaultTargetPlatform == TargetPlatform.android) {
       // Use PlatformViewLink with AndroidViewSurface to enable Hybrid Composition
-      // This fixes video scaling/cropping issues that occur with Virtual Display mode
+      // This fixes video scaling/cropping issues that occur with Virtual Display mode.
+      // PATCH(Vee): surfaceFactory runs once; the child listens for Dart
+      // fullscreen and drops the eager claim without recreating the view.
       return PlatformViewLink(
         viewType: viewType,
         surfaceFactory: (context, controller) {
-          return AndroidViewSurface(
+          return _AndroidVideoSurface(
             controller: controller as AndroidViewController,
-            gestureRecognizers: gestureRecognizers,
-            hitTestBehavior: PlatformViewHitTestBehavior.opaque,
+            player: widget.controller,
+            isFullscreenContext: widget.isFullscreenContext,
+            hasOverlay: widget.overlayBuilder != null,
           );
         },
         onCreatePlatformView: (params) {
@@ -1249,5 +1252,75 @@ class _NativeVideoPlayerState extends State<NativeVideoPlayer>
     }
 
     return content;
+  }
+}
+
+/// PATCH(Vee): inline Android view keeps [EagerGestureRecognizer] so the page
+/// underneath does not steal drags. Dart fullscreen expands that same view to
+/// the whole screen; after a mid-fullscreen reload it can sit above the
+/// fullscreen route and swallow every pointer. [PlatformViewLink] builds its
+/// surface once, so this child updates the recognizers in place. Recreating
+/// the native view detaches the shared ExoPlayer and the fullscreen page goes
+/// black.
+class _AndroidVideoSurface extends StatefulWidget {
+  const _AndroidVideoSurface({
+    required this.controller,
+    required this.player,
+    required this.isFullscreenContext,
+    required this.hasOverlay,
+  });
+
+  final AndroidViewController controller;
+  final NativeVideoPlayerController player;
+  final bool isFullscreenContext;
+  final bool hasOverlay;
+
+  @override
+  State<_AndroidVideoSurface> createState() => _AndroidVideoSurfaceState();
+}
+
+class _AndroidVideoSurfaceState extends State<_AndroidVideoSurface> {
+  StreamSubscription<bool>? _fullscreenSub;
+
+  static const Set<Factory<OneSequenceGestureRecognizer>> _eager =
+      <Factory<OneSequenceGestureRecognizer>>{
+        Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new),
+      };
+
+  static const Set<Factory<OneSequenceGestureRecognizer>> _none =
+      <Factory<OneSequenceGestureRecognizer>>{};
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.isFullscreenContext) {
+      _fullscreenSub = widget.player.isFullscreenStream.listen((_) {
+        if (mounted) setState(() {});
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _fullscreenSub?.cancel();
+    super.dispose();
+  }
+
+  /// Fullscreen host never claims touches (the Flutter gesture layer does).
+  /// The inline view yields only while Dart fullscreen is open.
+  bool get _yieldTouches => widget.isFullscreenContext
+      ? widget.hasOverlay
+      : widget.player.isFullScreen;
+
+  @override
+  Widget build(BuildContext context) {
+    final yieldTouches = _yieldTouches;
+    return AndroidViewSurface(
+      controller: widget.controller,
+      gestureRecognizers: yieldTouches ? _none : _eager,
+      hitTestBehavior: yieldTouches
+          ? PlatformViewHitTestBehavior.transparent
+          : PlatformViewHitTestBehavior.opaque,
+    );
   }
 }

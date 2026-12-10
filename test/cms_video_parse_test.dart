@@ -1,8 +1,20 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vee/core/models/category.dart';
 import 'package:vee/core/models/video.dart';
+import 'package:vee/core/spiders/spiders/cms.dart';
 
 void main() {
+  test('CMS search keeps only title matches', () {
+    final videos = [
+      const Video(vodId: 1, vodName: '流浪地球'),
+      const Video(vodId: 2, vodName: '疯狂的石头', vodContent: '提到了流浪地球'),
+      const Video(vodId: 3, vodName: '流浪地球2'),
+      const Video(vodId: 4, vodName: 'The Wandering Earth'),
+    ];
+    final filtered = Cms.filterSearchByName(videos, ' 流浪地球 ');
+    expect(filtered.map((v) => v.vodId), [1, 3]);
+  });
+
   test('CMS video tolerates string type_id and numeric string fields', () {
     final video = Video.fromJson({
       'vod_id': '128314',
