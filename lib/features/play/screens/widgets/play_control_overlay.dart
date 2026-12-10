@@ -542,7 +542,7 @@ class _PlayControlOverlayState extends ConsumerState<PlayControlOverlay> {
     return stack;
   }
 
-  /// 全屏顶栏：返回 + 投屏
+  /// 顶栏：返回 + 投屏
   Widget _buildTopBar({
     required bool fullscreen,
     required bool isPortrait,
@@ -551,12 +551,17 @@ class _PlayControlOverlayState extends ConsumerState<PlayControlOverlay> {
     return Row(
       children: [
         const SizedBox(width: 15),
-        if (fullscreen)
-          IconButton(
-            style: _btnStyle,
-            icon: const Icon(Icons.arrow_back, color: Colors.white, size: 22),
-            onPressed: () => widget.controller.exitFullScreen(),
-          ),
+        IconButton(
+          style: _btnStyle,
+          icon: const Icon(Icons.arrow_back, color: Colors.white, size: 22),
+          onPressed: () {
+            if (fullscreen) {
+              widget.controller.exitFullScreen();
+            } else {
+              Navigator.maybePop(context);
+            }
+          },
+        ),
 
         // if (!isPortrait)
         //   Expanded(
